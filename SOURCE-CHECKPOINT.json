@@ -1,0 +1,134 @@
+{
+  "project": "living-earth",
+  "provenance": {
+    "version": "0.5",
+    "source_commit": "21eea143b812ac24f51acce4b645d5afae73540e",
+    "source_provider": "existing Living Earth Sites repository"
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "2bafa7dbc6645afe5c1b2882fbf8ff6f44eb1e12f7955b608d1be4aaaf59d3bf"
+    },
+    {
+      "path": ".openai/hosting.json",
+      "sha256": "a56ef46437bed17ad2a251d92100dc098fec779859b419e3eab2fd087f1db363"
+    },
+    {
+      "path": "PHOTO-CREDITS.md",
+      "sha256": "d87eee6dbb227dde631f09f56e26fbd59cd39ed3c7bb75a972529b6f9588ba30"
+    },
+    {
+      "path": "README.md",
+      "sha256": "56f7b68d84839a937f6bddb2a89dba67ade584a8f796b21b1ccf9fbdf29657ca"
+    },
+    {
+      "path": "dist/assets/dog.jpg",
+      "sha256": "72345ae694c1f0df8aba6bbe27bfc3bf997a96d3ee10d3a9509cc19aad8682e8"
+    },
+    {
+      "path": "dist/assets/frog.jpg",
+      "sha256": "b3f8e502c0b3016eaaace3350af3420fa8fc5293e2afb2b581acef201d87115d"
+    },
+    {
+      "path": "dist/assets/monarch.jpg",
+      "sha256": "75d78a1891f52e2e9428a939dbd1e07b65490e12a030f0737079133892e237a8"
+    },
+    {
+      "path": "dist/assets/mushroom.jpg",
+      "sha256": "71f7cfb5aae56539f41dcd75711dfd98e2f3bfbc70e0b8f5f2100269d41ccffc"
+    },
+    {
+      "path": "dist/assets/oak.jpg",
+      "sha256": "757577e375032bac57c9d3abe92588910152aceadd877aea58114bdf1e648c24"
+    },
+    {
+      "path": "dist/butterfly-viewer.js",
+      "sha256": "532176761777b356f4cb55cfb34d5d186bc08e1655dc496d233adbca013200ba"
+    },
+    {
+      "path": "dist/collection.js",
+      "sha256": "b143f24b7213b87ca0ebaa555e93438d2fcbf70d9f44e3e8ed42b05951fbbccb"
+    },
+    {
+      "path": "dist/creatures.js",
+      "sha256": "d92b14298e329abd5a25cb83fa1508d083ba57dbdb4e0e1b0a128c13cc388bc6"
+    },
+    {
+      "path": "dist/data.js",
+      "sha256": "82949aed118b368025f328c7e6568af1358e43a02dc0b515c770620a2c715d92"
+    },
+    {
+      "path": "dist/earth3d.js",
+      "sha256": "3ac7a77c958a34af5053a5a1adf268e1e4fcbab1011162a211ba1c2d5275b9fb"
+    },
+    {
+      "path": "dist/expansion.js",
+      "sha256": "5ab7989bbd0c748cc86bd2cd75dcdf5994413df3de45ccdcc7688039a3865fa6"
+    },
+    {
+      "path": "dist/game.js",
+      "sha256": "65a3d9eadd62a0a7bbbddcd887674e6bdd87e153e48487eb6dc31c5298a4da3f"
+    },
+    {
+      "path": "dist/index.html",
+      "sha256": "136b0d7f0837fccca39d2ea5c74ceeb8af7f1ff5551b02517636ba2e41419b98"
+    },
+    {
+      "path": "dist/navigation.js",
+      "sha256": "0fcffa1af33c8d58d125fa4843836a8a14b17a29f5892a03ca98ed78a59c26d7"
+    },
+    {
+      "path": "dist/progress.js",
+      "sha256": "8e8c8da0a993063fa270612af776e815268aae6a10880ac6419f9c16d79f1126"
+    },
+    {
+      "path": "dist/regions.js",
+      "sha256": "e91a49bcf27fcbd9d9e92180c39fda72c67527c5e5c5ef5757edaf2091f3f7ed"
+    },
+    {
+      "path": "dist/styles.css",
+      "sha256": "d0527b22f04b96472921dfa8e42ff89b1a7d609f8ee78d4ac3ebda5bff7f14ce"
+    },
+    {
+      "path": "dist/tools.js",
+      "sha256": "d052e67d0094293c9139c711fd84869d6f290863ef62a375472951f6e572066e"
+    },
+    {
+      "path": "dist/vendor/THREE-LICENSE.txt",
+      "sha256": "a027b02528ac20b6ca8864f5e2aa6f4da0c765bbda35b743e608ad76fca3d14e"
+    },
+    {
+      "path": "dist/vendor/three.min.js",
+      "sha256": "9eedbaf4c567a788ba7ad15bb1aa13a4dc32222b71791d0cca429b65bb2de1b5"
+    },
+    {
+      "path": "dist/workshop.js",
+      "sha256": "d1621b166f2fb1e5b4318d1054449f4b92c1735f2fadef27dfda2c0812ccc143"
+    },
+    {
+      "path": "dist/world.js",
+      "sha256": "97c0115392716d8def7c57fe6d944878fc99cdfba13082a87df9450abdcb9787"
+    },
+    {
+      "path": "tests/collection.mjs",
+      "sha256": "fd7b7f074d84b92f3576e7049d631341cc9a311109279705bf9038ac12ce5542"
+    },
+    {
+      "path": "tests/progress.mjs",
+      "sha256": "837ad6da6be03dc5fdf35a64ea7a87f8f6aafe8f2e485994a14ef1c358ef45cd"
+    },
+    {
+      "path": "tests/scene.mjs",
+      "sha256": "53b6cd41f6d979fb86aa0353bb383e1e4e32dc7e4788222ae81ea71ca7d8d9e7"
+    },
+    {
+      "path": "tests/smoke.cjs",
+      "sha256": "7e1825d8fad8f37ae299fdb82e6edbde3605b3703d0b81b2878e9b3ba8f36599"
+    },
+    {
+      "path": "tests/tools.mjs",
+      "sha256": "39abb1a3b7e7ee1f4fb1c7fa3456c4880955bbd3b906ea8f4d0e80df07f6bcca"
+    }
+  ]
+}

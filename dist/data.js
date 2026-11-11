@@ -1,0 +1,18 @@
+export const zones = [
+  {id:'meadow',name:'Pollinator Meadow',short:'Monarch photo walk',icon:'🦋',x:460,y:300,color:'#eab35d',secondary:'#c4df8e',tagline:'Look closer at the wildflowers.',species:'monarch',activity:'Photograph a monarch'},
+  {id:'forest',name:'Forest Trail',short:'Grow a native woodland',icon:'🌳',x:1320,y:290,color:'#6fa980',secondary:'#add7a4',tagline:'A forest is more than trees.',species:'oak',activity:'Restore three planting sites'},
+  {id:'care',name:'Animal Care Center',short:'Find a lost friend',icon:'🐕',x:370,y:860,color:'#e8ab7c',secondary:'#f6d8ad',tagline:'A little kindness goes a long way.',species:'dog',activity:'Follow the pawprints'},
+  {id:'pond',name:'Frog Pond',short:'Test the pond water',icon:'🐸',x:1420,y:770,color:'#76b8ad',secondary:'#a0d9cb',tagline:'Healthy water, healthy life.',species:'frog',activity:'Sample and protect the water'},
+  {id:'fungi',name:'Fungal Grove',short:'Meet the decomposers',icon:'🍄',x:850,y:1110,color:'#b89ebc',secondary:'#e0c9d3',tagline:'A whole world under the logs.',species:'mushroom',activity:'Find the right moisture'},
+  {id:'museum',name:'Natural History Museum',short:'The oil spill story',icon:'🏛️',x:1000,y:420,color:'#a2bad2',secondary:'#d9e5ed',tagline:'The past can change the future.',species:null,activity:'Investigate a real disaster'}
+];
+
+export const species = {
+  monarch:{name:'Monarch butterfly',scientific:'Danaus plexippus',group:'Insect · Butterfly',image:'./assets/monarch.jpg',wow:'Monarch caterpillars depend on milkweed plants.',role:'Monarchs visit flowers for nectar and are part of the food web.',habitat:'Meadows and other places with milkweed and nectar flowers.',credit:'R. Hagerty / U.S. Fish & Wildlife Service',license:'Public Domain',source:'https://www.fws.gov/media/monarch-butterfly'},
+  frog:{name:'Green frog',scientific:'Lithobates clamitans',group:'Amphibian',image:'./assets/frog.jpg',wow:'Green frogs live in and around freshwater habitats.',role:'Frogs eat invertebrates and are food for larger predators.',habitat:'Ponds, wetland edges, and streams.',credit:'Courtney Celley / U.S. Fish & Wildlife Service',license:'Public Domain',source:'https://www.fws.gov/media/green-frog'},
+  mushroom:{name:'Honey mushroom',scientific:'Armillaria sp.',group:'Fungus · Genus-level identification',image:'./assets/mushroom.jpg',wow:'Some Armillaria fungi grow through wood and can spread underground.',role:'Fungi help cycle nutrients, but some Armillaria also infect living trees.',habitat:'Forest wood and tree roots.',credit:'Peter Pearsall / U.S. Fish & Wildlife Service',license:'Public Domain',source:'https://www.fws.gov/media/honey-mushroom'},
+  oak:{name:'Oak tree',scientific:'Quercus sp.',group:'Plant · Genus-level identification',image:'./assets/oak.jpg',wow:'Oaks can provide food and habitat for many kinds of wildlife.',role:'Leaves, bark, roots, and fallen wood support many living things.',habitat:'Woodlands and forests; specific needs vary by oak species.',credit:'U.S. Fish & Wildlife Service',license:'Public Domain',source:'https://www.fws.gov/media/mossy-oak-tree'},
+  dog:{name:'Domestic dog',scientific:'Canis lupus familiaris',group:'Mammal · Domesticated',image:'./assets/dog.jpg',wow:'Dogs communicate with people through posture, sounds, and scent.',role:'Domestic animals depend on responsible human care.',habitat:'Lives with people in many environments.',credit:'Mohanraj55 / Wikimedia Commons',license:'CC0 1.0',source:'https://commons.wikimedia.org/wiki/File:Dog_photos.jpg'}
+};
+
+export const historySource = {name:'NOAA Office of Response and Restoration',url:'https://response.restoration.noaa.gov/timelines/deepwater-horizon-oil-spill'};
