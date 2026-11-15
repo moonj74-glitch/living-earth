@@ -1,9 +1,9 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.5';
-import {routeTo} from './navigation.js?v=0.5';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.5';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.5';
-import {REGIONS,constrainPosition} from './regions.js?v=0.5';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.5';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.5.1';
+import {routeTo} from './navigation.js?v=0.5.1';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.5.1';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.5.1';
+import {REGIONS,constrainPosition} from './regions.js?v=0.5.1';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.5.1';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -92,7 +92,10 @@ export class EarthWorld{
  const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let active=null;const update=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(34,len)/(len||1);this.stickInput={x:dx*k/34,y:dy*k/34};stick.style.transform=`translate(${dx*k}px,${dy*k}px)`;this.destination=null;this.route=[];this.pending=null;};joy.addEventListener('pointerdown',e=>{if(this.paused||this.inside||this.workshop?.busy)return;active=e.pointerId;joy.setPointerCapture(active);update(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===active)update(e);});const release=()=>{active=null;this.stickInput=null;stick.style.transform='';};joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);joy.addEventListener('lostpointercapture',release);
  }
  resize(){this.width=innerWidth;this.height=innerHeight;this.renderer.setSize(this.width,this.height,false);this.camera.aspect=this.width/this.height;this.camera.updateProjectionMatrix();}
- updatePlace(){const local=places.filter(p=>(p.region||'park')===this.region);let place=local.reduce((best,p)=>Math.hypot(p.pos[0]-this.playerPos.x,p.pos[1]-this.playerPos.z)<Math.hypot(best.pos[0]-this.playerPos.x,best.pos[1]-this.playerPos.z)?p:best,local[0]);if(place.id!==this.lastPlace){this.lastPlace=place.id;this.events.place(place);}}
+ updatePlace(){const local=places.filter(p=>(p.region||'park')===this.region),px=this.playerPos.x,pz=this.playerPos.z,reach={};for(const p of local)reach[p.id]=Math.hypot(p.pos[0]-px,p.pos[1]-pz);
+ // An activity's own objects keep its guidance on screen while the player works beside them (e.g. the garden's soil pile sits nearer the Commons centre).
+ for(const o of this.objects){if(o.region!==this.region||!(o.zone in reach))continue;if(!this.events.done(o.zone)&&(o.active()||this.events.steps(o.zone).length)||o.id==='reward-'+o.zone&&o.active())reach[o.zone]=Math.min(reach[o.zone],Math.hypot(o.position.x-px,o.position.z-pz));}
+ let place=local.reduce((best,p)=>reach[p.id]<reach[best.id]?p:best,local[0]);if(place.id!==this.lastPlace){this.lastPlace=place.id;this.events.place(place);}}
  tick(){const dt=Math.min(this.clock.getDelta(),.045);this.time+=dt;this.reduced=this.events.state().settings.reducedMotion;const motion=this.reduced?0:1;
  if(!this.paused&&!this.inside){let sx=(this.keys.has('d')||this.keys.has('arrowright')?1:0)-(this.keys.has('a')||this.keys.has('arrowleft')?1:0),sy=(this.keys.has('s')||this.keys.has('arrowdown')?1:0)-(this.keys.has('w')||this.keys.has('arrowup')?1:0);if(this.stickInput){sx=this.stickInput.x;sy=this.stickInput.y;}
  if(this.workshop.busy){sx=0;sy=0;this.destination=null;this.route=[];}let target=new T.Vector3();if(sx||sy){target.set(sx,0,sy).applyAxisAngle(new T.Vector3(0,1,0),Math.PI/4);if(target.length()>1)target.normalize();target.multiplyScalar(4.9);}else if(this.destination){target.subVectors(this.destination,this.playerPos);target.y=0;const dist=target.length();if(dist<.18){this.destination=this.route.shift()||null;target.set(0,0,0);}else target.normalize().multiplyScalar(Math.min(5,dist*4));}
@@ -108,10 +111,16 @@ export class EarthWorld{
  if(this.inside){const mobile=this.width<700,fit=Math.max(14.3,13.5/(2*Math.tan(Math.PI*42/360)*this.camera.aspect));this.camera.position.set(mobile?0:1.1,mobile?4.3:4.1,fit-1.7);this.camera.lookAt(0,3.35,-1.7);}else{this.camTarget.lerp(this.playerPos,this.reduced?1:1-Math.exp(-dt*5.5));const ratio=this.width/this.height,zoom=this.zoom*(ratio<.8?1.25:1);this.camera.position.copy(this.camTarget).add(new T.Vector3(zoom*.65,zoom*.85,zoom*.78));this.camera.lookAt(this.camTarget.x,this.camTarget.y+1.2,this.camTarget.z);}
  this.camera.updateMatrixWorld();this.updateLabels();this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(()=>this.tick());
  }
- project(position,label){const v=position.clone().project(this.camera);const x=(v.x*.5+.5)*this.width,y=(-v.y*.5+.5)*this.height;if(v.z>1||v.z<0||x<20||x>this.width-20||y<65||y>this.height-100){label.hidden=true;return;}label.hidden=false;label.style.left=x+'px';label.style.top=y+'px';}
- updateLabels(){this.nearest=null;let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<8.3)active.push({o,d});else o.label.hidden=true;}
+ project(position,label,edge=false){const v=position.clone().project(this.camera);let x=(v.x*.5+.5)*this.width,y=(-v.y*.5+.5)*this.height;
+ // A nearby object just past the left or right edge (common in portrait) keeps a tappable label pinned to that edge.
+ const side=edge&&v.z>=0&&v.z<=1&&y>=65&&(x<20?'left':x>this.width-20?'right':'');if(side){x=side==='left'?0:this.width;y=Math.max(110,Math.min(this.height-230,y));}label.classList.toggle('edge-left',side==='left');label.classList.toggle('edge-right',side==='right');
+ if(!side&&(v.z>1||v.z<0||x<20||x>this.width-20||y<65||y>this.height-100)){label.hidden=true;return;}label.hidden=false;
+ // Keep the whole label on narrow phone screens; its pointer still aims at the object.
+ const half=(label.offsetWidth||0)/2,cx=Math.max(half+6,Math.min(this.width-half-6,x));label.style.left=cx+'px';label.style.top=y+'px';label.style.setProperty?.('--tip',Math.round(Math.max(12-half,Math.min(half-12,x-cx)))+'px');}
+ updateLabels(){this.nearest=null;let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<(o.zone==='travel'?14:8.3))active.push({o,d});else o.label.hidden=true;}
  // At most three world labels are visible; the scene carries navigation.
- active.sort((a,b)=>a.d-b.d).forEach(({o},i)=>{if(i>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label);o.label.classList.toggle('active',o===this.nearest);});
+ // Route signs to another map section stay labelled from farther away and do not use one of the three nearby slots.
+ let shown=0;active.sort((a,b)=>a.d-b.d).forEach(({o})=>{if(o.zone!=='travel'&&shown++>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label,true);o.label.classList.toggle('active',o===this.nearest);});
  for(const s of this.labels){if(!this.inside||this.paused||!this.events.selected()){s.label.hidden=true;continue;}const id=this.events.state().placements[this.wallIndex()*SLOTS_PER_WALL+s.slot];s.label.textContent=id?'↔':'＋';s.label.setAttribute('aria-label','Place doll in shelf space '+(s.slot+1));this.project(s.position,s.label);}
  this.events.nearest(this.inside?null:this.nearest);
  }
