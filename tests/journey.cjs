@@ -1,0 +1,86 @@
+// Browser playthrough of the 0.5 player journey using only visible controls:
+// Explore menu, tappable world labels and the toolbelt. Garden Workshop -> Wetlands
+// arch -> wetland restoration -> both rewards -> reload. Uses a fresh browser profile,
+// never the player's own saves.
+//
+// Requires Playwright with Chromium, and dist/ served over HTTP:
+//   npx http-server dist -p 8123 -c-1
+//   node tests/journey.cjs desktop      (or: iphone)
+// Optional: JOURNEY_URL, JOURNEY_SHOTS=<dir for screenshots>.
+// Headless Chromium renders WebGL in software, often at 3-6 fps, so each step waits
+// for the game's own feedback instead of a fixed delay. This is browser/emulation
+// evidence only; it is not a physical iPhone, Safari or fun test.
+const {chromium,devices}=require('playwright');
+const assert=require('assert');
+const fs=require('fs'),path=require('path');
+const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://localhost:8123/index.html',shots=process.env.JOURNEY_SHOTS;
+
+(async()=>{
+ const browser=await chromium.launch();
+ const context=await browser.newContext(mode==='iphone'?{...devices['iPhone 13'],deviceScaleFactor:1}:{viewport:{width:1024,height:640}});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ let n=0;const snap=async name=>{if(!shots)return;fs.mkdirSync(shots,{recursive:true});await page.screenshot({path:path.join(shots,`${mode}-${String(++n).padStart(2,'0')}-${name}.png`)});};
+ const text=id=>page.locator('#'+id).textContent();
+ const objective=async()=>`${await text('objectiveTitle')} | ${await text('objectiveDetail')} | ${await text('objectiveProgress')}`;
+ const tap=async l=>mode==='iphone'?l.tap():l.click();
+ const step=(msg)=>console.log('PASS: '+msg);
+
+ async function label(name,expectProgress){
+  // Exact match: Playwright's hasText is a case-insensitive substring match.
+  const l=page.locator('#worldLabels .world-label:not([hidden])').filter({hasText:new RegExp('^(← )?'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')});
+  await l.first().waitFor({state:'visible',timeout:20000}).catch(async()=>{await snap('missing');throw Error(`No visible label "${name}". Visible: ${JSON.stringify(await page.locator('#worldLabels .world-label:not([hidden])').allTextContents())}; objective: ${await objective()}`);});
+  const before=await objective()+await text('toast');
+  await tap(l.first());
+  for(let i=0;i<90&&(await objective()+await text('toast'))===before;i++)await page.waitForTimeout(500);
+  const now=await objective();
+  if(expectProgress)assert.ok(now.endsWith(expectProgress),`"${name}" should reach ${expectProgress}; saw ${now} / ${await text('toast')}`);
+  step(`${name} -> ${now}`);
+ }
+ async function explore(id){await tap(page.locator('#mapToggle'));await tap(page.locator(`[data-place="${id}"]`));await page.waitForTimeout(1500);}
+ async function equip(name){const b=page.locator('#toolChoices button[aria-pressed="false"]',{hasText:name});if(await b.count()){await tap(b.first());await page.waitForTimeout(500);}assert.match(await text('toolStatus'),new RegExp(name+' equipped'));}
+
+ await page.goto(url);await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
+ assert.equal(await page.locator('#webglError').isHidden(),true,'WebGL park opened');
+ await snap('start');
+ await explore('garden');assert.match(await objective(),/0\/9$/);
+ await label('Borrow the garden shovel','1/9');
+ await label('Dig marked planting bed 1','2/9');
+ await label('Dig marked planting bed 2','3/9');
+ await label('Push the wheelbarrow','4/9');
+ await label('Load soil into the wheelbarrow','5/9');
+ assert.match(await objective(),/Push your loaded wheelbarrow/,'garden guidance stays on screen at the soil pile');
+ await snap('loaded');
+ await label('Tip soil beside the planting beds','6/9');
+ await label('Plant the native seedlings','7/9');
+ await label('Borrow the watering can','8/9');
+ await label('Water the planting beds','✓');
+ await label('Collect Garden crew doll');
+ assert.equal(await text('dollCount'),'1/14');
+ await explore('museum');await snap('museum');
+ await label('Follow the boardwalk to Wetlands');
+ assert.match(await text('placeNumber'),/WETLAND/);
+ await label('Release rain into the wetland model','1/8');
+ await label('Clear boardwalk litter 1','2/8');
+ await label('Clear boardwalk litter 2','3/8');
+ await equip('Shovel');
+ await label('Dig marked restoration plot 1','4/8');
+ await label('Plant reeds in plot 1','5/8');
+ await label('Dig marked restoration plot 2','6/8');
+ await label('Plant reeds in plot 2','7/8');
+ await label('Compare water leaving the planted edge','✓');
+ await label('Collect Wetland guardian frog');
+ assert.equal(await text('dollCount'),'2/14');
+ assert.match(await text('objectiveDetail'),/Home Park sign|Explore the world/,'wetland finish names the way home');
+ await snap('wetland-done');
+ if(mode==='iphone'){const o=await page.locator('#objective').boundingBox(),t=await page.locator('#toolbelt').boundingBox();assert.ok(t.y>=o.y+o.height,'toolbelt does not cover the objective on a phone');step('phone toolbelt sits below the objective');}
+ await explore('commons');assert.match(await text('placeNumber'),/HOME PARK/);step('returned to Home Park with both rewards');
+ const saved=await page.evaluate(()=>localStorage.getItem('living-earth-tools-v4'));
+ await page.reload();await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
+ const s=JSON.parse(await page.evaluate(()=>localStorage.getItem('living-earth-tools-v4')));
+ assert.deepEqual([...s.dolls].sort(),['garden','wetland']);assert.equal(await text('dollCount'),'2/14');assert.equal(s.position.region,'park');
+ assert.deepEqual(s.completed.sort(),['garden','wetland']);assert.ok(saved);
+ await snap('reloaded');step('reload keeps both rewards, tools and Home Park position');
+ assert.deepEqual(errors,[],'no page errors');
+ await browser.close();console.log(`PASS: ${mode} journey complete.`);
+})().catch(e=>{console.error('FAIL:',e.message);process.exit(1);});

@@ -114,3 +114,26 @@ These support a simplified lesson that wetlands can store/slow water, trap sedim
 - Private publication must use the exact pushed commit from the native Sites source. The separate empty GitHub repository is not claimed as its checkpoint. No sharing changes or new chats.
 
 **Delivery:** refresh the game screen or close the old tab and reopen the updated play link. Preserve this reminder with every update.
+
+## Player-path fixes — 0.5.1 candidate
+
+Continues the accepted v0.5 source (`main` at `6b7243d04a5d1805fa7e81826c41605098a0c2ef`, Sites `21eea143b812ac24f51acce4b645d5afae73540e`) on branch `claude/peaceful-clarke-cbcc7p`. Not merged or deployed. Graphics, controls, activities, rewards, photos and save format are unchanged (still schema 4 / `living-earth-tools-v4`).
+
+Found by playing the real WebGL game in headless Chromium (software rendering) at desktop size and in iPhone 13 emulation:
+
+- At the soil pile the guidance panel switched to The Commons ("Head left along the path to Pollinator Meadow") halfway through the garden. Guidance now stays with an activity while the player works beside its objects. A finished activity or a parked wheelbarrow does not take over The Commons.
+- Arriving at the museum from Explore showed no Wetlands label. The arch label now shows from farther away and does not take one of the three nearby label slots.
+- In portrait the wheelbarrow and the soil ring sat just off-screen, so a phone player had nothing to tap. A nearby object just past the left or right edge now keeps a tappable label pinned to that edge with an arrow. All labels stay fully on screen. Phone labels behind the bottom panels are hidden.
+- On phones the toolbelt covered the objective panel. It is now one row (the wheelbarrow button drops its location text on narrow screens; the location stays in its accessible name).
+- After collecting the wetland frog nothing said how to get back. The objective now says to follow the boardwalk to the Home Park sign or use Explore the world. The duplicate "WETLAND BOARDWALK · WETLAND BOARDWALK" heading shows once.
+- The Commons hint now says to follow the path past the cottage to the monarch, which matches the camera view.
+- Asset URLs use `?v=0.5.1` so an open tab loads the new code after a refresh.
+
+### Verification for 0.5.1
+
+- `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs`: 20 passed.
+- `node tests/scene.mjs`: all prior checks pass, plus a new guidance/arch-label regression that fails on the 0.5 source and passes here. Set `CODEX_PRIMARY_RUNTIME_NODE_MODULES` to a folder containing `@napi-rs/canvas`.
+- New `tests/journey.cjs` (serve `dist/` on port 8123, then `node tests/journey.cjs desktop` or `iphone`). Using only visible controls in a fresh browser profile, it runs Explore → Garden Workshop (all nine steps) → collect → museum → Wetlands arch → all eight wetland steps → collect → Home Park → reload, and asserts progress at each step, both rewards and reload persistence. On this candidate: desktop (1024×640) PASS and iPhone 13 emulation PASS, all steps, with no page errors. The phone run also asserts that the toolbelt sits below the objective.
+- This is browser and phone-emulation evidence on software WebGL at 3–6 fps. Physical iPhone Safari touch, audio, performance and Jason's judgment of feel remain untested. `tests/smoke.cjs` still targets the retired 2D build and is left unchanged as a historical file.
+
+**Delivery:** refresh the game screen or close the old tab and reopen the updated play link. Preserve this reminder with every update.

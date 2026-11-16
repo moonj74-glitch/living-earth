@@ -114,7 +114,7 @@ export class EarthWorld{
  project(position,label,edge=false){const v=position.clone().project(this.camera);let x=(v.x*.5+.5)*this.width,y=(-v.y*.5+.5)*this.height;
  // A nearby object just past the left or right edge (common in portrait) keeps a tappable label pinned to that edge.
  const side=edge&&v.z>=0&&v.z<=1&&y>=65&&(x<20?'left':x>this.width-20?'right':'');if(side){x=side==='left'?0:this.width;y=Math.max(110,Math.min(this.height-230,y));}label.classList.toggle('edge-left',side==='left');label.classList.toggle('edge-right',side==='right');
- if(!side&&(v.z>1||v.z<0||x<20||x>this.width-20||y<65||y>this.height-100)){label.hidden=true;return;}label.hidden=false;
+ if(!side&&(v.z>1||v.z<0||x<20||x>this.width-20||y<65||y>this.height-(this.width<=700?250:100))){label.hidden=true;return;}label.hidden=false;
  // Keep the whole label on narrow phone screens; its pointer still aims at the object.
  const half=(label.offsetWidth||0)/2,cx=Math.max(half+6,Math.min(this.width-half-6,x));label.style.left=cx+'px';label.style.top=y+'px';label.style.setProperty?.('--tip',Math.round(Math.max(12-half,Math.min(half-12,x-cx)))+'px');}
  updateLabels(){this.nearest=null;let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<(o.zone==='travel'?14:8.3))active.push({o,d});else o.label.hidden=true;}
