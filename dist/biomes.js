@@ -49,7 +49,7 @@ export function buildBiomes(ws){
  const bino=new T.Group();box(bino,'#c9a87c',[0,.45,0],[.8,.9,.6]);const binoMesh=ws.held.binoculars.clone();binoMesh.position.set(0,1.05,0);bino.add(binoMesh);w.visuals.push(()=>binoMesh.visible=!w.events.state().tools.includes('binoculars'));
  ws.add('desert','borrow-binoculars','Borrow the binoculars',-5,7,bino,()=>next('desert','borrow-binoculars'),()=>w.events.borrowTool('binoculars'),'desert');
  const view=new T.Group();post(view,'VIEWING SPOT');ring(view,'#b58d5e',.7,.04,.06);
- ws.add('desert','watch-tortoise','Watch the tortoise through binoculars',-3,1,view,()=>next('desert','watch-tortoise'),()=>ws.step('desert','watch-tortoise','binoculars',2.4),'desert',2.4);
+ ws.add('desert','watch-tortoise','Watch the tortoise through binoculars',-2.5,1.6,view,()=>next('desert','watch-tortoise'),()=>ws.step('desert','watch-tortoise','binoculars',2.4),'desert',2.4);
  const tortoise=creature('tortoise',{scale:.9});d.add(tortoise);
  w.visuals.push(()=>{const t=w.time*.08;tortoise.position.set(-11+Math.sin(t)*2.2,0,-7+Math.cos(t*.7)*1.2);tortoise.rotation.y=Math.atan2(-Math.cos(t)*2.2,Math.sin(t*.7)*.84);if(w.region!=='desert'||w.inside)return;const p=w.playerPos;if(Math.hypot(p.x-tortoise.position.x,p.z-tortoise.position.z)<3)warn('Give the tortoise space. Watching from the trail keeps it calm.');else if(CRUST.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))warn('You’re on living soil crust! Step back onto the trail so it can keep holding the soil.');});
  // Palo verde nurse tree with a ranger-prepared plot in its shade.
@@ -60,11 +60,11 @@ export function buildBiomes(ws){
  ws.add('desert','water-saguaro','Water the saguaro seedling',2.3,3.8,null,()=>next('desert','water-saguaro'),()=>ws.step('desert','water-saguaro','wateringcan'),'desert');
  w.visuals.push(()=>{flag.visible=!has('desert','choose-plot');sprout.visible=has('desert','plant-saguaro');});
  // The sunny spot is a real choice with comparative feedback, not a step.
- const sunny=new T.Group();ring(sunny,'#e8c27a',.6,.035,.06);ws.add('desert','sunny','Try the open, sunny spot',4.5,.5,sunny,()=>next('desert','choose-plot'),()=>w.events.message('Out here in full sun, a tiny saguaro would bake in summer and have no cover from frost. Compare it with the prepared plot in the palo verde’s shade.'),'desert');
+ const sunny=new T.Group();ring(sunny,'#e8c27a',.6,.035,.06);ws.add('desert','sunny','Try the open, sunny spot',3.6,1.2,sunny,()=>next('desert','choose-plot'),()=>w.events.message('Out here in full sun, a tiny saguaro would bake in summer and have no cover from frost. Compare it with the prepared plot in the palo verde’s shade.'),'desert');
  // A contained ranger demonstration tray: runoff before and after two model rocks.
  const tray=new T.Group();for(const [x,z] of [[-1.1,-.5],[1.1,-.5],[-1.1,.5],[1.1,.5]])box(tray,'#8d6c4c',[x,.35,z],[.12,.7,.12]);box(tray,'#a9835a',[0,.74,0],[2.6,.12,1.3]);box(tray,'#dcc293',[0,.82,0],[2.4,.06,1.1]);const channel=box(tray,'#c8a978',[0,.86,0],[2.3,.02,.35]);
  const rocks=[-.3,.35].map(x=>ball(tray,'#8f7458',[x,.92,0],[.16,.1,.2]));const wet=box(tray,'#a98f68',[-.6,.88,0],[1,.01,.5]);const drops=[];for(let i=0;i<9;i++)drops.push(ball(tray,'#8fb7c0',[0,.92,0],[.06,.03,.06]));
- const trayStep=(id,label,act)=>ws.add('desert',id,label,7.5,-1,id==='runoff-before'?tray:null,()=>next('desert',id),act,'desert',2.3);
+ const trayStep=(id,label,act)=>ws.add('desert',id,label,6.5,0,id==='runoff-before'?tray:null,()=>next('desert',id),act,'desert',2.3);
  trayStep('runoff-before','Pour water on the demonstration tray',()=>ws.step('desert','runoff-before',null,2.5));
  trayStep('rock-1','Place model rock 1 in the tray',()=>w.events.action('desert','rock-1'));
  trayStep('rock-2','Place model rock 2 in the tray',()=>w.events.action('desert','rock-2'));
@@ -87,13 +87,13 @@ export function buildBiomes(ws){
  const blocks=[];for(const [i,x,id,color,name] of [[0,-2.2,'card-white','#f6f4ec','Lay the thin white card'],[1,.4,'card-dark','#3f4446','Lay the thin dark card']]){const b=new T.Group();const ice=box(b,'#cfe6ee',[0,.45,0],[1,.9,1]);const card=box(b,color,[0,.91,0],[1,.02,1]);b.userData={ice,card};blocks.push(b);ws.add('ice',id,name+' on ice block '+(i+1),x,3,b,()=>next('ice',id),()=>w.events.action('ice',id),'ice');}
  const lamp=new T.Group();stick(lamp,[0,0,0],[0,1.2,0],.04,'#8f9aa0');ball(lamp,'#f3d36b',[0,1.3,0],[.2,.2,.2]);ws.add('ice','compare-melt','Watch the matched ice blocks melt',-.9,4.8,lamp,()=>next('ice','compare-melt'),()=>ws.step('ice','compare-melt',null,3),'ice',2.4);
  w.visuals.push(()=>{const m=progress('ice','compare-melt');blocks.forEach((b,i)=>{b.userData.card.visible=has('ice',i?'card-dark':'card-white');const h=1-m*(i?.6:.15);b.userData.ice.scale.y=.9*h;b.userData.ice.position.y=.45*h;b.userData.card.position.y=.9*h+.01;});});
- for(const [i,x,z] of [[1,4,1.5],[2,6,-5]]){const s=new T.Group();ring(s,'#d2795c',.55,.035,.04);stick(s,[.6,0,0],[.6,.8,0],.025,'#7d6e5c');box(s,'#e0795a',[.72,.72,0],[.22,.14,.02]);const holeMesh=cylinder(s,'#3d6676',[0,.03,0],[.12,.02,.12]);ws.add('ice','drill-'+i,'Drill at research station '+i,x,z,s,()=>next('ice','drill-'+i),()=>ws.step('ice','drill-'+i,'icedrill',1.6),'ice');w.visuals.push(()=>holeMesh.visible=has('ice','drill-'+i));}
+ for(const [i,x,z] of [[1,4,1.5],[2,5.2,-4.2]]){const s=new T.Group();ring(s,'#d2795c',.55,.035,.04);stick(s,[.6,0,0],[.6,.8,0],.025,'#7d6e5c');box(s,'#e0795a',[.72,.72,0],[.22,.14,.02]);const holeMesh=cylinder(s,'#3d6676',[0,.03,0],[.12,.02,.12]);ws.add('ice','drill-'+i,'Drill at research station '+i,x,z,s,()=>next('ice','drill-'+i),()=>ws.step('ice','drill-'+i,'icedrill',1.6),'ice');w.visuals.push(()=>holeMesh.visible=has('ice','drill-'+i));}
  // A protected viewing hut faces the water; the bear stays on the far ice.
  const blind=new T.Group();for(const [x,z] of [[-1.1,-.8],[1.1,-.8],[-1.1,.8],[1.1,.8]])stick(blind,[x,0,z],[x,2,z],.06,'#8a5a43');box(blind,'#c96f50',[0,2.05,0],[2.6,.14,2]);box(blind,'#c96f50',[0,.5,-.85],[2.3,1,.1]);for(const x of [-1.15,1.15])box(blind,'#c96f50',[x,.9,0],[.1,1.8,1.6]);board(blind,'VIEWING HUT',0,1.75,.82,1.8);
  ws.add('ice','watch-bear','Watch the polar bear from the viewing hut',.5,-4.4,blind,()=>next('ice','watch-bear'),()=>ws.step('ice','watch-bear','binoculars',2.4),'ice',2.4);
  cylinder(g,'#45707f',[9.3,.03,-12.6],[.35,.02,.35]);const bear=creature('polarbear',{scale:1.1});bear.position.set(11,0,-12.7);bear.rotation.y=-1.3;g.add(bear);w.animals.push(bear);const seal=creature('seal',{scale:.7});seal.position.set(9.3,0,-12.6);g.add(seal);
  w.visuals.push(()=>{seal.visible=Math.sin(w.time*.5)>.4;bear.rotation.y=-1.3+Math.sin(w.time*.3)*.15;});
- const logBook=new T.Group();box(logBook,'#d7dfe2',[0,.25,0],[1.1,.2,.6]);box(logBook,'#f6f1df',[0,.38,0],[.5,.04,.36]);ws.add('ice','log-findings','Record findings in the field notebook',-3.5,1.4,logBook,()=>next('ice','log-findings'),()=>w.events.action('ice','log-findings'),'ice');
- w.rewardObject('ice',-3,0,'ice');
+ const logBook=new T.Group();box(logBook,'#d7dfe2',[0,.25,0],[1.1,.2,.6]);box(logBook,'#f6f1df',[0,.38,0],[.5,.04,.36]);ws.add('ice','log-findings','Record findings in the field notebook',-2,-1,logBook,()=>next('ice','log-findings'),()=>w.events.action('ice','log-findings'),'ice');
+ w.rewardObject('ice',-3.5,1,'ice');
 }
 const CHAIN={desert:'wetland',ice:'desert'};
