@@ -141,30 +141,80 @@ Found by playing the real WebGL game in headless Chromium (software rendering) a
 
 ## Desert Wash and Sea Ice Edge — 0.6 candidate
 
-Jason asked (November 21, 2026) for the planned levels and features to be built. The README's "desert and ice sections are planned later additions" are now real map sections. Branch `claude/le-0.6-desert-ice` (local; not pushed, merged or deployed). It continues the 0.5.1 candidate (`0483959` + handoff `e7d4fc5`). Graphics, explorer, camera, controls, the 14 earlier activities, their IDs, walls and guardrails are unchanged.
+On November 21, 2026 Jason asked for the planned levels and features to be built. The README's "desert and ice sections are planned later additions" are now real map sections on branch `claude/le-0.6-desert-ice`. This branch is local only: not pushed, merged or deployed. It continues the 0.5.1 candidate (`0483959` plus handoff `e7d4fc5`). The graphics, explorer, camera and controls are unchanged, and so are the 14 earlier activities, their IDs, the walls and the guardrails.
 
-GPT (LE SETUPv5) approved the scope and asked that the flood experiment stay a contained model, because real dry washes flood suddenly. Perplexity checked the teaching statements against NPS, FWS and NASA pages. Vibe reviewed the save and gating code and the teaching text (LE SETUPv7).
+Planning and review:
+
+- GPT (LE SETUPv5) approved the scope with teaching adjustments, and those are built in.
+- Perplexity checked the teaching statements against NPS, FWS and NASA pages.
+- Vibe reviewed the save and gating code and the teaching text (LE SETUPv7).
 
 ### New player outcomes
 
-- **Desert Wash.** An arch west of the meadow (and Explore the world) leads to a separate desert map. Read the living soil crust sign (stay on the trail); borrow **binoculars** at the ranger station; watch a desert tortoise from a viewing spot (never pick one up); choose between an open sunny spot and a marked spot in a palo verde's shade (the sunny spot explains why it is harsher and does not count); dig, plant and water a saguaro seedling; place two rocks across the wash; run a contained storm model where water slows behind the rocks. The model ends with a safety line: real washes can flood suddenly, stay out of them in storms. Reward: **Saguaro sprout doll** (Plants wall) and an illustrated card.
-- **Sea Ice Edge.** An arch east of the pond leads to a separate sea-ice map. Borrow an **ice drill** at the research hut; lay a white cover and a dark cover on two ice blocks and watch the dark one melt faster (albedo); drill two marked spots (one hole measures only one place; ice is thinner near open water); watch a polar bear by a seal's breathing hole through binoculars from a viewing spot across an open-water lead (walking within 6 m brings a "too close" warning); record findings in the field notebook. Reward: **Polar bear doll** (Mammals wall) and an illustrated card.
-- The desert activity unlocks after the wetland, the ice activity after the desert. Both maps can be explored at any time. No new walls: 7 walls × 18 = 126 shelf spaces as before. No new photographs were downloaded; the two new cards are illustrated.
+- **Desert Wash.** An arch west of the meadow leads to a separate desert map; Explore the world lists it too.
+  - A living soil crust sign by the trail is optional. Stepping onto crust off the trail gives feedback, and so does walking within 3 m of the tortoise.
+  - Borrow **binoculars** at the ranger station and watch a desert tortoise from a viewing spot on the trail. Never pick one up.
+  - Compare an open, sunny spot with a ranger-prepared plot in a palo verde's shade. The prepared plot needs no digging into roots or intact crust. Plant and water a saguaro seedling there; one watering is described as part of a model.
+  - At a contained ranger demonstration tray, pour water, place two model rocks, pour again and compare the runoff. The real wash is scenery with a flash-flood sign. The text says no small barrier makes a flash flood safe.
+  - Reward: **Saguaro sprout doll** (Plants wall) and an illustrated card.
+- **Sea Ice Edge.** An arch east of the pond leads to a separate sea-ice map.
+  - Borrow an **ice drill** at the research hut.
+  - Lay matching thin white and dark cards on two matched ice blocks under one lamp, so only reflectivity differs. The dark one melts faster.
+  - Drill at two marked research stations. Two holes show local variation and cannot establish safe travel.
+  - Watch a polar bear by a seal's breathing hole from a protected viewing hut. Open water crosses the whole map, so there is no walking route to the bear.
+  - Record findings in the field notebook.
+  - Reward: **Polar bear doll** (Mammals wall) and an illustrated card.
+- The desert activity unlocks after the wetland, and the ice activity after the desert. Both maps can be explored at any time.
+- There are no new walls: 7 walls × 18 = 126 shelf spaces, as before. No new photographs were downloaded; the two new cards are illustrated.
 
 ### Persistence
 
-Schema 5 on `living-earth-regions-v5`. The v4 key `living-earth-tools-v4` and the three older keys are read for migration and never written. v4 data may not claim desert or ice content, regions or the new tools. A backup that lists every step of an activity but not its completion is now marked complete instead of becoming unfinishable (found by Vibe; this predates 0.6). All `?v=` query strings moved to `?v=0.6` together.
+- Saves use schema 5 on `living-earth-regions-v5`.
+- The v4 key `living-earth-tools-v4` and the three older keys are read for migration and never written.
+- v4 data may not claim desert or ice content, regions or the new tools.
+- A backup that lists every step of an activity but not its completion is now marked complete. Before, that activity became unfinishable. Vibe found this; it predates 0.6.
+- All `?v=` query strings moved to `?v=0.6` together.
 
 ### Sources read November 21, 2026
 
 - NPS, Biological soil crusts: https://www.nps.gov/articles/000/idkt_biosoils.htm
 - NPS Joshua Tree, Desert tortoise: https://www.nps.gov/jotr/learn/nature/tortoise.htm
-- NPS Saguaro, Saguaro and nurse plants: https://www.nps.gov/sagu/learn/nature/saguaro.htm and growth: https://home.nps.gov/sagu/learn/nature/saguaro-growth.htm
+- NPS Saguaro, Saguaro and nurse plants: https://www.nps.gov/sagu/learn/nature/saguaro.htm; growth: https://home.nps.gov/sagu/learn/nature/saguaro-growth.htm
 - USFWS, Reversing erosion (rock structures): https://www.fws.gov/project/reversing-erosion-grassland-ranches
 - NASA, Arctic albedo feedback: https://mynasadata.larc.nasa.gov/lesson-plans/positive-feedback-arctic-albedo
 - NASA, Polar bears and the sea-ice season: https://science.nasa.gov/science-research/earth-science/climate-science/sea-ice/polar-bears-across-the-arctic-face-shorter-sea-ice-season/
 - USFWS, Polar bear safety: https://www.fws.gov/Safety-Polar-Bear-Habitat
 
-The activities are simplified, time-compressed models. Ice thickness readings are model values for those spots.
+The activities are simplified, time-compressed models. Ice thickness readings are model values for those stations.
 
 ### Verification for 0.6
+
+All on commit `9b2fa32` unless stated otherwise. Windows 11, Node 26.13.1, Playwright 1.65.1 with GPU Chromium, run on November 21, 2026. Each browser run used a fresh profile with disposable data; no real player saves were used.
+
+- **Unit tests:** `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs` gives 23/23 passed. Coverage includes:
+  - v4 → v5 migration that leaves the v4 key byte-identical;
+  - v4 data claiming desert, ice or the new tools is rejected;
+  - desert and ice restore;
+  - open water crossing the whole ice map, with no route to the bear;
+  - tap-to-walk routing off the soil crust;
+  - inconsistent-backup repair.
+- **Scene simulation:** `tests/scene.mjs` gives 24/24 PASS. It covers:
+  - both new routes through their park arches;
+  - the optional crust sign with step-on feedback;
+  - every next desert and ice target within label range of where the explorer stops;
+  - a Home Park sign that is labelled from each section's reward, on the far side from the camera;
+  - all earlier checks.
+
+  This uses real Three.js geometry with a stub renderer; it is not a GPU test.
+- **Desktop browser journey:** `tests/journey.cjs desktop` (1024×640) PASSES with 49 steps. It runs: Garden Workshop → Wetlands → Desert Wash (with a reload in the middle of the desert) → Sea Ice Edge → Home Park with four rewards and four tools → reload → a real export → restore into a fresh profile → restart and compare. No page errors.
+- **iPhone 13 emulation journey:** the same route PASSES with 51 steps on `9e1d333`. That commit has the same game code as `9b2fa32`; only the test's arrival waits changed afterwards. The four-tool toolbelt stays below the objective.
+- **Bugs the journeys found and fixed:**
+  - next targets were out of label range;
+  - tap-to-walk crossed soil crust and then warned the player;
+  - the return sign was too far from the rewards;
+  - a far-end sign's label covered the demonstration tray's label;
+  - route-sign labels hid behind the phone's bottom panels.
+- **Reviews:** Vibe LE SETUPv7 (code and save safety: one finding, fixed) and LE SETUPv9 (the rewritten teaching text: no findings).
+- **Not tested:** physical iPhone Safari touch, audio, real-device performance, and Jason's judgment of feel and fun. `tests/smoke.cjs` still targets the retired 2D build.
+
+**Delivery:** refresh the game screen, or close the old game tab and reopen the updated play link. Keep this reminder with every update.
