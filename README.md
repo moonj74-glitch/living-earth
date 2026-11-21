@@ -137,3 +137,34 @@ Found by playing the real WebGL game in headless Chromium (software rendering) a
 - This is browser and phone-emulation evidence on software WebGL at 3–6 fps. Physical iPhone Safari touch, audio, performance and Jason's judgment of feel remain untested. `tests/smoke.cjs` still targets the retired 2D build and is left unchanged as a historical file.
 
 **Delivery:** refresh the game screen or close the old tab and reopen the updated play link. Preserve this reminder with every update.
+
+
+## Desert Wash and Sea Ice Edge — 0.6 candidate
+
+Jason asked (November 21, 2026) for the planned levels and features to be built. The README's "desert and ice sections are planned later additions" are now real map sections. Branch `claude/le-0.6-desert-ice` (local; not pushed, merged or deployed). It continues the 0.5.1 candidate (`0483959` + handoff `e7d4fc5`). Graphics, explorer, camera, controls, the 14 earlier activities, their IDs, walls and guardrails are unchanged.
+
+GPT (LE SETUPv5) approved the scope and asked that the flood experiment stay a contained model, because real dry washes flood suddenly. Perplexity checked the teaching statements against NPS, FWS and NASA pages. Vibe reviewed the save and gating code and the teaching text (LE SETUPv7).
+
+### New player outcomes
+
+- **Desert Wash.** An arch west of the meadow (and Explore the world) leads to a separate desert map. Read the living soil crust sign (stay on the trail); borrow **binoculars** at the ranger station; watch a desert tortoise from a viewing spot (never pick one up); choose between an open sunny spot and a marked spot in a palo verde's shade (the sunny spot explains why it is harsher and does not count); dig, plant and water a saguaro seedling; place two rocks across the wash; run a contained storm model where water slows behind the rocks. The model ends with a safety line: real washes can flood suddenly, stay out of them in storms. Reward: **Saguaro sprout doll** (Plants wall) and an illustrated card.
+- **Sea Ice Edge.** An arch east of the pond leads to a separate sea-ice map. Borrow an **ice drill** at the research hut; lay a white cover and a dark cover on two ice blocks and watch the dark one melt faster (albedo); drill two marked spots (one hole measures only one place; ice is thinner near open water); watch a polar bear by a seal's breathing hole through binoculars from a viewing spot across an open-water lead (walking within 6 m brings a "too close" warning); record findings in the field notebook. Reward: **Polar bear doll** (Mammals wall) and an illustrated card.
+- The desert activity unlocks after the wetland, the ice activity after the desert. Both maps can be explored at any time. No new walls: 7 walls × 18 = 126 shelf spaces as before. No new photographs were downloaded; the two new cards are illustrated.
+
+### Persistence
+
+Schema 5 on `living-earth-regions-v5`. The v4 key `living-earth-tools-v4` and the three older keys are read for migration and never written. v4 data may not claim desert or ice content, regions or the new tools. A backup that lists every step of an activity but not its completion is now marked complete instead of becoming unfinishable (found by Vibe; this predates 0.6). All `?v=` query strings moved to `?v=0.6` together.
+
+### Sources read November 21, 2026
+
+- NPS, Biological soil crusts: https://www.nps.gov/articles/000/idkt_biosoils.htm
+- NPS Joshua Tree, Desert tortoise: https://www.nps.gov/jotr/learn/nature/tortoise.htm
+- NPS Saguaro, Saguaro and nurse plants: https://www.nps.gov/sagu/learn/nature/saguaro.htm and growth: https://home.nps.gov/sagu/learn/nature/saguaro-growth.htm
+- USFWS, Reversing erosion (rock structures): https://www.fws.gov/project/reversing-erosion-grassland-ranches
+- NASA, Arctic albedo feedback: https://mynasadata.larc.nasa.gov/lesson-plans/positive-feedback-arctic-albedo
+- NASA, Polar bears and the sea-ice season: https://science.nasa.gov/science-research/earth-science/climate-science/sea-ice/polar-bears-across-the-arctic-face-shorter-sea-ice-season/
+- USFWS, Polar bear safety: https://www.fws.gov/Safety-Polar-Bear-Habitat
+
+The activities are simplified, time-compressed models. Ice thickness readings are model values for those spots.
+
+### Verification for 0.6
