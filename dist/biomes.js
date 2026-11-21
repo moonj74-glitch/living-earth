@@ -1,5 +1,6 @@
 import {ball,box,cylinder,stick,ring,creature} from './creatures.js?v=0.6';
 import {ACTION_IDS} from './progress.js?v=0.6';
+import {REGIONS} from './regions.js?v=0.6';
 const T=window.THREE;
 // 0.6: the planned desert and ice map sections, each reached by a real arch in Home Park.
 export const biomePlaces=[
@@ -14,8 +15,8 @@ export const biomeDetails={
   actions:{'borrow-drill':'Ice drill borrowed. Equip it to measure at the marked research stations.','card-white':'A thin white card is on the first block.','card-dark':'A matching thin dark card is on the second block. Same blocks, same lamp, same card material: only the color differs.','compare-melt':'The block under the dark card melted faster. Dark surfaces absorb more sunlight; bright ice and snow reflect much of it.','drill-1':'About 1.5 m of ice at this marked station, in this model.','drill-2':'Thinner here, near the open water. Two holes show the ice varies from place to place; they cannot tell anyone where it is safe to travel.','watch-bear':'From the protected viewing hut, a polar bear waits by a seal’s breathing hole across the open water. Sea ice is its hunting platform.','log-findings':'Findings recorded: a melt test, two thickness readings, one bear seen from the hut. Monitoring builds a picture over time.'},
   prompts:{'borrow-drill':'Borrow the ice drill at the research hut.','card-white':'Lay the thin white card on the first ice block.','card-dark':'Lay the thin dark card on the second ice block.','compare-melt':'Watch the two matched blocks under the lamp.','drill-1':'Equip the ice drill and measure at research station 1.','drill-2':'Measure at research station 2, nearer the open water.','watch-bear':'Equip your binoculars and watch from the viewing hut.','log-findings':'Record your findings in the field notebook on the sled.'}}
 };
-// Off-trail living soil crust; stepping on it gives feedback instead of a reading gate.
-export const CRUST=[[-12.5,3],[-8,6.8],[-6.5,4],[-4.5,-1.2],[-.5,-1.3],[.2,3.4],[5.2,-1.8],[10.5,-2.6],[11.5,2.6],[-13,-6.5],[-8,-6.5],[-2,-6.8],[4,-6.6],[12,-6.4]];
+// Off-trail living soil crust (regions.js): tap-to-walk routes around it; stepping on it gives feedback instead of a reading gate.
+const CRUST=REGIONS.desert.avoid;
 export function buildBiomes(ws){
  const w=ws.w,{path,board,sign}=ws.h;
  const has=(zone,id)=>w.has(zone,id),ready=zone=>w.events.done(CHAIN[zone])&&!w.events.done(zone);
