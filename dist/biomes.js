@@ -25,7 +25,7 @@ export function buildBiomes(ws){
  const busyOn=(zone,id)=>ws.busy?.zone===zone&&ws.busy.id===id;
  const progress=(zone,id)=>has(zone,id)?1:busyOn(zone,id)?1-Math.max(0,ws.busy.time)/ws.busy.total:0;
  const gate=(text,colors)=>{const g=new T.Group();for(const x of [-.8,.8])stick(g,[x,0,0],[x,2.2,0],.08,colors[0]);box(g,colors[1],[0,2.25,0],[2,.35,.16]);board(g,text,0,2.25,.12,1.9);return g;};
- const backSign=(region,to)=>{const g=new T.Group();stick(g,[0,0,0],[0,1.7,0],.08,'#a58d67');board(g,'← HOME PARK',0,1.75,0,2.5);ws.add('travel','park-from-'+region,'Return to Home Park',-12,10,g,()=>true,()=>w.switchRegion('park',to),region,2.6);};
+ const backSign=(region,to,x=-12,z=10,id='park-from-'+region)=>{const g=new T.Group();stick(g,[0,0,0],[0,1.7,0],.08,'#a58d67');board(g,'← HOME PARK',0,1.75,0,2.5);ws.add('travel',id,'Return to Home Park',x,z,g,()=>true,()=>w.switchRegion('park',to),region,2.6);};
  const post=(g,text)=>{stick(g,[0,0,0],[0,1.3,0],.06,'#9c8160');board(g,text,0,1.35,.05,1.6);return g;};
  let warned=0;const warn=text=>{if(!w.paused&&w.time>warned){warned=w.time+7;w.events.message(text);}};
 
@@ -70,7 +70,7 @@ export function buildBiomes(ws){
  trayStep('rock-2','Place model rock 2 in the tray',()=>w.events.action('desert','rock-2'));
  trayStep('runoff-after','Pour again and compare the runoff',()=>ws.step('desert','runoff-after',null,2.5));
  w.visuals.push(()=>{rocks.forEach((r,i)=>r.visible=has('desert','rock-'+(i+1)));wet.visible=has('desert','runoff-after');channel.visible=!has('desert','runoff-after');const pouring=busyOn('desert','runoff-before')||busyOn('desert','runoff-after'),slow=has('desert','rock-2');drops.forEach((p,i)=>{p.visible=pouring;const t=(w.time*(slow?.35:1.4)+i*.11)%1;p.position.set(slow?1.1-t*1.1:1.1-t*2.3,.92,((i%3)-1)*.08);});});
- w.rewardObject('desert',8,2.2,'desert');
+ w.rewardObject('desert',8,2.2,'desert');backSign('desert',{x:-15.5,z:7.6},10.5,4.6,'park-from-desert-east');
 
  // ---- Sea Ice Edge ----
  const g=w.regions.ice;
@@ -94,6 +94,6 @@ export function buildBiomes(ws){
  cylinder(g,'#45707f',[9.3,.03,-12.6],[.35,.02,.35]);const bear=creature('polarbear',{scale:1.1});bear.position.set(11,0,-12.7);bear.rotation.y=-1.3;g.add(bear);w.animals.push(bear);const seal=creature('seal',{scale:.7});seal.position.set(9.3,0,-12.6);g.add(seal);
  w.visuals.push(()=>{seal.visible=Math.sin(w.time*.5)>.4;bear.rotation.y=-1.3+Math.sin(w.time*.3)*.15;});
  const logBook=new T.Group();box(logBook,'#d7dfe2',[0,.25,0],[1.1,.2,.6]);box(logBook,'#f6f1df',[0,.38,0],[.5,.04,.36]);ws.add('ice','log-findings','Record findings in the field notebook',-2,-1,logBook,()=>next('ice','log-findings'),()=>w.events.action('ice','log-findings'),'ice');
- w.rewardObject('ice',-3.5,1,'ice');
+ w.rewardObject('ice',-3.5,1,'ice');backSign('ice',{x:16.5,z:1.4},-6,-1.5,'park-from-ice-east');
 }
 const CHAIN={desert:'wetland',ice:'desert'};
