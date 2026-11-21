@@ -112,7 +112,9 @@ export class EarthWorld{
  if(this.inside){const mobile=this.width<700,fit=Math.max(14.3,13.5/(2*Math.tan(Math.PI*42/360)*this.camera.aspect));this.camera.position.set(mobile?0:1.1,mobile?4.3:4.1,fit-1.7);this.camera.lookAt(0,3.35,-1.7);}else{this.camTarget.lerp(this.playerPos,this.reduced?1:1-Math.exp(-dt*5.5));const ratio=this.width/this.height,zoom=this.zoom*(ratio<.8?1.25:1);this.camera.position.copy(this.camTarget).add(new T.Vector3(zoom*.65,zoom*.85,zoom*.78));this.camera.lookAt(this.camTarget.x,this.camTarget.y+1.2,this.camTarget.z);}
  this.camera.updateMatrixWorld();this.updateLabels();this.renderer.render(this.scene,this.camera);this.frame=requestAnimationFrame(()=>this.tick());
  }
- project(position,label,edge=false){const v=position.clone().project(this.camera);let x=(v.x*.5+.5)*this.width,y=(-v.y*.5+.5)*this.height;
+ project(position,label,edge=false,travel=false){const v=position.clone().project(this.camera);let x=(v.x*.5+.5)*this.width,y=(-v.y*.5+.5)*this.height;
+ // A route sign in front of the camera stays labelled just above the bottom panels instead of hiding behind them.
+ if(travel&&v.z>=0&&v.z<=1)y=Math.min(y,this.height-(this.width<=700?252:102));
  // A nearby object just past the left or right edge (common in portrait) keeps a tappable label pinned to that edge.
  const side=edge&&v.z>=0&&v.z<=1&&y>=65&&(x<20?'left':x>this.width-20?'right':'');if(side){x=side==='left'?0:this.width;y=Math.max(110,Math.min(this.height-230,y));}label.classList.toggle('edge-left',side==='left');label.classList.toggle('edge-right',side==='right');
  if(!side&&(v.z>1||v.z<0||x<20||x>this.width-20||y<65||y>this.height-(this.width<=700?250:100))){label.hidden=true;return;}label.hidden=false;
@@ -121,7 +123,7 @@ export class EarthWorld{
  updateLabels(){this.nearest=null;let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<(o.zone==='travel'?14:8.3))active.push({o,d});else o.label.hidden=true;}
  // At most three world labels are visible; the scene carries navigation.
  // Route signs to another map section stay labelled from farther away and do not use one of the three nearby slots.
- let shown=0;active.sort((a,b)=>a.d-b.d).forEach(({o})=>{if(o.zone!=='travel'&&shown++>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label,true);o.label.classList.toggle('active',o===this.nearest);});
+ let shown=0;active.sort((a,b)=>a.d-b.d).forEach(({o})=>{if(o.zone!=='travel'&&shown++>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label,true,o.zone==='travel');o.label.classList.toggle('active',o===this.nearest);});
  for(const s of this.labels){if(!this.inside||this.paused||!this.events.selected()){s.label.hidden=true;continue;}const id=this.events.state().placements[this.wallIndex()*SLOTS_PER_WALL+s.slot];s.label.textContent=id?'↔':'＋';s.label.setAttribute('aria-label','Place doll in shelf space '+(s.slot+1));this.project(s.position,s.label);}
  this.events.nearest(this.inside?null:this.nearest);
  }
