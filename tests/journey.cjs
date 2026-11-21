@@ -104,7 +104,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Drill marked spot 2','6/8');
  await equip('Binoculars');
  await label('Watch the polar bear through binoculars','7/8');
- await label('Record findings at the hut','✓');
+ await label('Record findings in the field notebook','✓');
  await label('Collect Polar bear doll');
  assert.equal(await text('dollCount'),'4/16');await snap('ice-done');
  if(mode==='iphone'){const o=await page.locator('#objective').boundingBox(),t=await page.locator('#toolbelt').boundingBox();assert.ok(t.y>=o.y+o.height,'four-tool toolbelt still sits below the objective');step('phone toolbelt with four tools sits below the objective');}

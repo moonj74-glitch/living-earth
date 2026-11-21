@@ -19,6 +19,8 @@ export function validateSave(raw){
  const s=fresh(),allowed=raw.version<3?OLD_IDS:raw.version===3?V3_IDS:raw.version===4?V4_IDS:IDS;s.completed=uniqueList(raw.completed,allowed,'activity progress');s.discovered=uniqueList(raw.discovered,SPECIES,'field guide entries');
  if(raw.version===1){s.dolls=[...s.completed];s.dolls.forEach((id,i)=>s.placements[i]=id);return s;}
  if(raw.tasks!==undefined){if(raw.tasks===null||typeof raw.tasks!=='object'||Array.isArray(raw.tasks))throw Error('Invalid activity progress.');for(const [id,steps] of Object.entries(raw.tasks)){if(!allowed.includes(id))throw Error('Unknown activity progress.');s.tasks[id]=uniqueList(steps,ACTION_IDS[id],'activity progress');}}
+ // An activity with every step done counts as complete, so an inconsistent backup cannot leave it unfinishable.
+ for(const [id,steps] of Object.entries(s.tasks))if(!s.completed.includes(id)&&ACTION_IDS[id].every(x=>steps.includes(x)))s.completed.push(id);
  s.dolls=uniqueList(raw.dolls,allowed,'collectibles');if(s.dolls.some(id=>!s.completed.includes(id)))throw Error('A collectible is missing its completed activity. Your current collection is unchanged.');
  const expected=raw.version===2?18:s.placements.length;if(!Array.isArray(raw.placements)||raw.placements.length!==expected)throw Error('This backup has an invalid shelf layout. Your current collection is unchanged.');
  const occupied=raw.placements.filter(x=>x!==null);if(occupied.some(x=>!s.dolls.includes(x))||new Set(occupied).size!==occupied.length)throw Error('This backup has an invalid shelf layout. Your current collection is unchanged.');raw.placements.forEach((id,i)=>s.placements[i]=id);
