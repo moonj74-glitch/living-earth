@@ -70,7 +70,7 @@ export function buildBiomes(ws){
  trayStep('rock-2','Place model rock 2 in the tray',()=>w.events.action('desert','rock-2'));
  trayStep('runoff-after','Pour again and compare the runoff',()=>ws.step('desert','runoff-after',null,2.5));
  w.visuals.push(()=>{rocks.forEach((r,i)=>r.visible=has('desert','rock-'+(i+1)));wet.visible=has('desert','runoff-after');channel.visible=!has('desert','runoff-after');const pouring=busyOn('desert','runoff-before')||busyOn('desert','runoff-after'),slow=has('desert','rock-2');drops.forEach((p,i)=>{p.visible=pouring;const t=(w.time*(slow?.35:1.4)+i*.11)%1;p.position.set(slow?1.1-t*1.1:1.1-t*2.3,.92,((i%3)-1)*.08);});});
- w.rewardObject('desert',8,2.2,'desert');backSign('desert',{x:-15.5,z:7.6},10.5,4.6,'park-from-desert-east');
+ w.rewardObject('desert',8,2.2,'desert');backSign('desert',{x:-15.5,z:7.6},9.5,-1.5,'park-from-desert-east');
 
  // ---- Sea Ice Edge ----
  const g=w.regions.ice;
