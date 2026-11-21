@@ -1,7 +1,9 @@
 // Each region owns its own shape, water boundary and destinations.
 export const REGIONS={
  park:{id:'park',name:'Home Park',color:'#c7d8bd',bounds:{x:21,z:21,radius:24},spawn:{x:0,z:9},buildings:[{x:-5.3,z:8.3,w:2.65,d:1.95},{x:14,z:10,w:1.85,d:1.7},{x:-3,z:14,w:1.65,d:1.5}],water:[{x:10,z:-2,rx:2.7,rz:2.2}]},
- wetland:{id:'wetland',name:'Wetland Boardwalk',color:'#bfd4c8',bounds:{x:18,z:13},spawn:{x:-12,z:7},buildings:[],water:[{x:5,z:-.5,rx:7,rz:5}]}
+ wetland:{id:'wetland',name:'Wetland Boardwalk',color:'#bfd4c8',bounds:{x:18,z:13},spawn:{x:-12,z:7},buildings:[],water:[{x:5,z:-.5,rx:7,rz:5}]},
+ desert:{id:'desert',name:'Desert Wash',color:'#ecd9b6',bounds:{x:18,z:13},spawn:{x:-12,z:7},buildings:[{x:-5,z:9,w:1.6,d:1.2}],water:[]},
+ ice:{id:'ice',name:'Sea Ice Edge',color:'#d3e2e8',bounds:{x:18,z:13},spawn:{x:-12,z:7},buildings:[{x:-6,z:8.6,w:1.6,d:1.2}],water:[{x:10,z:-6.5,rx:6,rz:2.1}]}
 };
 export function validPoint(region,x,z,extra=0){const r=REGIONS[region];return !!r&&Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<=r.bounds.x+extra&&Math.abs(z)<=r.bounds.z+extra&&(!r.bounds.radius||Math.hypot(x,z)<=r.bounds.radius+extra+.1);}
 export function walkableIn(region,x,z){const r=REGIONS[region];if(!r||!validPoint(region,x,z))return false;if(r.bounds.radius&&Math.hypot(x,z)>r.bounds.radius-.5)return false;for(const b of r.buildings)if(Math.abs(x-b.x)<b.w+.2&&Math.abs(z-b.z)<b.d+.2)return false;return !r.water.some(p=>Math.hypot((x-p.x)/(p.rx+.25),(z-p.z)/(p.rz+.25))<1);}

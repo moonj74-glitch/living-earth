@@ -1,9 +1,10 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.5.1';
-import {routeTo} from './navigation.js?v=0.5.1';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.5.1';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.5.1';
-import {REGIONS,constrainPosition} from './regions.js?v=0.5.1';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.5.1';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.6';
+import {routeTo} from './navigation.js?v=0.6';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.6';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.6';
+import {REGIONS,constrainPosition} from './regions.js?v=0.6';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.6';
+import {biomePlaces} from './biomes.js?v=0.6';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -13,7 +14,7 @@ export const places=[
  {id:'pond',name:'Frog Pond',number:'05',pos:[10,-1],title:'A healthier\nlittle pond.',description:'Compare the water.\nHelp protect the shoreline.'},
  {id:'fungi',name:'Fungal Grove',number:'06',pos:[0,-14],title:'Little worlds\nunder our feet.',description:'A fallen log has\na story of its own.'},
  {id:'museum',name:'Nature Museum',number:'07',pos:[12,-13],title:'The past\nleaves ripples.',description:'Walk through a Gulf\necosystem’s changing story.'},
- ...extraPlaces,...fieldPlaces
+ ...extraPlaces,...fieldPlaces,...biomePlaces
 ];
 const dollTypes=Object.fromEntries(Object.entries(CATALOG).map(([id,c])=>[id,c.type]));
 const dollNames=Object.fromEntries(Object.entries(CATALOG).map(([id,c])=>[id,c.name]));
@@ -25,7 +26,7 @@ function sign(parent,text,x,z){cylinder(parent,'#a5845c',[x,.63,z],[.065,1.26,.0
 export class EarthWorld{
  constructor(canvas,events){this.events=events;this.canvas=canvas;this.scene=new T.Scene();this.scene.background=new T.Color('#c7d8bd');this.scene.fog=new T.Fog('#c7d8bd',38,90);this.renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;this.renderer.setClearColor('#c7d8bd');this.camera=new T.PerspectiveCamera(42,1,.1,120);this.clock=new T.Clock();this.time=0;this.keys=new Set();this.velocity=new T.Vector3();this.destination=null;this.route=[];this.pending=null;this.playerPos=new T.Vector3(0,0,9);this.camTarget=this.playerPos.clone();this.zoom=18;this.paused=false;this.inside=false;this.objects=[];this.labels=[];this.animals=[];this.visuals=[];this.ray=new T.Raycaster();this.pointer=new T.Vector2();this.groundPlane=new T.Plane(new T.Vector3(0,1,0),0);this.lastPlace='';this.observing=0;this.watch=false;this.moisture=events.steps('fungi').includes('water')?1:0;this.reduced=false;
  this.scene.add(new T.HemisphereLight('#fff4d8','#7a956d',2.5));const sun=new T.DirectionalLight('#fff0cf',3.1);sun.position.set(-12,28,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;sun.shadow.camera.far=75;sun.shadow.normalBias=.045;sun.shadow.bias=-.0003;this.scene.add(sun);
- this.region='park';this.park=new T.Group();this.regions={park:this.park,wetland:new T.Group()};this.room=new T.Group();this.room.visible=false;this.scene.add(this.park,this.regions.wetland,this.room);this.buildPark();this.buildRoom();this.player=explorer();this.park.add(this.player);this.workshop=new FieldWorkshop(this,{path,board:textBoard,sign});this.restorePosition();this.bind();this.resize();this.sync();this.frame=requestAnimationFrame(()=>this.tick());
+ this.region='park';this.park=new T.Group();this.regions={park:this.park};for(const id in REGIONS)if(id!=='park')this.regions[id]=new T.Group();this.room=new T.Group();this.room.visible=false;this.scene.add(...Object.values(this.regions),this.room);this.buildPark();this.buildRoom();this.player=explorer();this.park.add(this.player);this.workshop=new FieldWorkshop(this,{path,board:textBoard,sign});this.restorePosition();this.bind();this.resize();this.sync();this.frame=requestAnimationFrame(()=>this.tick());
  }
  has(zone,step){return this.events.done(zone)||this.events.steps(zone).includes(step);}
  addObject({id,zone,name,x,z,y=0,mesh,active=()=>true,act,range=2.1,region='park'}){const o={id,zone,name,region,position:new T.Vector3(x,y,z),mesh,active,act,range};if(mesh){mesh.position.set(x,y,z);this.regions[region].add(mesh);}const label=document.createElement('button');label.type='button';label.className='world-label';label.textContent=name;label.setAttribute('aria-label',name);label.addEventListener('click',()=>this.approach(o));document.getElementById('worldLabels').append(label);o.label=label;this.objects.push(o);return o;}
@@ -83,7 +84,7 @@ export class EarthWorld{
  interact(){if(this.nearest)this.activate(this.nearest);}
  focus(id){const p=places.find(p=>p.id===id);if(!p||this.workshop?.busy)return;if(this.inside)this.leave();this.switchRegion(p.region||'park',{x:p.pos[0],z:p.pos[1]+3});}
  switchRegion(region,point=REGIONS[region]?.spawn,persist=true){if(!REGIONS[region]||this.workshop?.busy)return;this.region=region;for(const [id,g] of Object.entries(this.regions))g.visible=!this.inside&&id===region;this.room.visible=this.inside;this.regions[region].add(this.player);this.playerPos.set(point.x,0,point.z);constrainPosition(region,this.playerPos);this.player.position.copy(this.playerPos);this.camTarget.copy(this.playerPos);this.keys.clear();this.stickInput=null;this.destination=null;this.route=[];this.pending=null;this.nearest=null;this.velocity.set(0,0,0);this.watch=false;this.careWatching=0;this.observing=0;this.lastPlace='';const s=this.events.state();s.position={region,x:this.playerPos.x,z:this.playerPos.z};if(s.barrow.attached){s.barrow.region=region;s.barrow.x=this.playerPos.x;s.barrow.z=this.playerPos.z;}if(!this.inside){this.scene.background.set(REGIONS[region].color);this.scene.fog.color.set(REGIONS[region].color);this.scene.fog.near=38;}this.updatePlace();if(persist)this.events.checkpoint?.();}
- restorePosition(){const p=this.events.state().position;this.workshop.busy=null;this.workshop.socket.rotation.set(0,0,0);this.switchRegion(p.region,p,false);if(this.inside)this.roomReturn={region:p.region,point:{x:p.x,z:p.z}};}
+ restorePosition(){const p=this.events.state().position;this.workshop.busy=null;this.workshop.socket.rotation.set(0,0,0);this.workshop.socket.position.set(.4,.95,-.2);this.switchRegion(p.region,p,false);if(this.inside)this.roomReturn={region:p.region,point:{x:p.x,z:p.z}};}
  enter(){if(this.workshop?.busy)return;this.roomReturn={region:this.region,point:{x:this.playerPos.x,z:this.playerPos.z}};this.inside=true;Object.values(this.regions).forEach(g=>g.visible=false);this.room.visible=true;this.keys.clear();this.stickInput=null;this.destination=null;this.route=[];this.pending=null;this.velocity.set(0,0,0);this.scene.background.set('#d9d4be');this.scene.fog.near=50;this.sync();}
  leave(){this.inside=false;const r=this.roomReturn||{region:'park',point:{x:-5.3,z:12}};this.switchRegion(r.region,r.point);}
  bind(){window.addEventListener('resize',()=>this.resize());window.addEventListener('keydown',e=>{if(this.paused||e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e',' '].includes(k)){e.preventDefault();if(k==='e'||k===' '){if(!e.repeat&&!this.inside)this.interact();}else{this.keys.add(k);this.destination=null;this.route=[];this.pending=null;}}});window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{this.keys.clear();this.stickInput=null;});

@@ -1,6 +1,6 @@
-// Browser playthrough of the 0.5 player journey using only visible controls:
+// Browser playthrough of the 0.6 player journey using only visible controls:
 // Explore menu, tappable world labels and the toolbelt. Garden Workshop -> Wetlands
-// arch -> wetland restoration -> both rewards -> reload. Uses a fresh browser profile,
+// arch -> wetland restoration -> Desert Wash -> Sea Ice Edge -> four rewards -> reload. Uses a fresh browser profile,
 // never the player's own saves.
 //
 // Requires Playwright with Chromium, and dist/ served over HTTP:
@@ -56,7 +56,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Borrow the watering can','8/9');
  await label('Water the planting beds','✓');
  await label('Collect Garden crew doll');
- assert.equal(await text('dollCount'),'1/14');
+ assert.equal(await text('dollCount'),'1/16');
  await explore('museum');await snap('museum');
  await label('Follow the boardwalk to Wetlands');
  assert.match(await text('placeNumber'),/WETLAND/);
@@ -70,17 +70,51 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Plant reeds in plot 2','7/8');
  await label('Compare water leaving the planted edge','✓');
  await label('Collect Wetland guardian frog');
- assert.equal(await text('dollCount'),'2/14');
+ assert.equal(await text('dollCount'),'2/16');
  assert.match(await text('objectiveDetail'),/Home Park sign|Explore the world/,'wetland finish names the way home');
  await snap('wetland-done');
  if(mode==='iphone'){const o=await page.locator('#objective').boundingBox(),t=await page.locator('#toolbelt').boundingBox();assert.ok(t.y>=o.y+o.height,'toolbelt does not cover the objective on a phone');step('phone toolbelt sits below the objective');}
- await explore('commons');assert.match(await text('placeNumber'),/HOME PARK/);step('returned to Home Park with both rewards');
- const saved=await page.evaluate(()=>localStorage.getItem('living-earth-tools-v4'));
+ // 0.6: Desert Wash and Sea Ice Edge, each through its Home Park arch.
+ await explore('nectar');
+ await label('Follow the trail to the Desert Wash');
+ assert.match(await text('placeNumber'),/DESERT/);
+ await label('Read the soil crust sign','1/9');
+ await label('Borrow the binoculars','2/9');
+ await label('Watch the tortoise through binoculars','3/9');
+ await equip('Shovel');
+ await label('Try the open, sunny spot','3/9');
+ await label('Dig the marked spot in the shade','4/9');
+ await label('Plant the saguaro seedling','5/9');
+ await equip('Watering can');
+ await label('Water the saguaro seedling','6/9');
+ await label('Place a rock across the wash 1','7/9');
+ await label('Place a rock across the wash 2','8/9');
+ await label('Run the storm model','✓');
+ await label('Collect Saguaro sprout doll');
+ assert.equal(await text('dollCount'),'3/16');await snap('desert-done');
+ await label('Return to Home Park');assert.match(await text('placeNumber'),/HOME PARK/);
+ await explore('river');
+ await label('Follow the flags to the Sea Ice Edge');
+ assert.match(await text('placeNumber'),/SEA ICE/);
+ await label('Borrow the ice drill','1/8');
+ await label('Lay the white cover on ice block 1','2/8');
+ await label('Lay the dark cover on ice block 2','3/8');
+ await label('Watch the ice blocks melt','4/8');
+ await label('Drill marked spot 1','5/8');
+ await label('Drill marked spot 2','6/8');
+ await equip('Binoculars');
+ await label('Watch the polar bear through binoculars','7/8');
+ await label('Record findings at the hut','✓');
+ await label('Collect Polar bear doll');
+ assert.equal(await text('dollCount'),'4/16');await snap('ice-done');
+ if(mode==='iphone'){const o=await page.locator('#objective').boundingBox(),t=await page.locator('#toolbelt').boundingBox();assert.ok(t.y>=o.y+o.height,'four-tool toolbelt still sits below the objective');step('phone toolbelt with four tools sits below the objective');}
+ await explore('commons');assert.match(await text('placeNumber'),/HOME PARK/);step('returned to Home Park with all four rewards');
+ const saved=await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5'));
  await page.reload();await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
- const s=JSON.parse(await page.evaluate(()=>localStorage.getItem('living-earth-tools-v4')));
- assert.deepEqual([...s.dolls].sort(),['garden','wetland']);assert.equal(await text('dollCount'),'2/14');assert.equal(s.position.region,'park');
- assert.deepEqual(s.completed.sort(),['garden','wetland']);assert.ok(saved);
- await snap('reloaded');step('reload keeps both rewards, tools and Home Park position');
+ const s=JSON.parse(await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));
+ assert.deepEqual([...s.dolls].sort(),['desert','garden','ice','wetland']);assert.equal(await text('dollCount'),'4/16');assert.equal(s.position.region,'park');
+ assert.deepEqual(s.completed.sort(),['desert','garden','ice','wetland']);assert.deepEqual([...s.tools].sort(),['binoculars','icedrill','shovel','wateringcan']);assert.ok(saved);
+ await snap('reloaded');step('reload keeps all four rewards, four tools and Home Park position');
  assert.deepEqual(errors,[],'no page errors');
  await browser.close();console.log(`PASS: ${mode} journey complete.`);
 })().catch(e=>{console.error('FAIL:',e.message);process.exit(1);});
