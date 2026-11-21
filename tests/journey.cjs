@@ -37,6 +37,8 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
   if(expectProgress)assert.ok(now.endsWith(expectProgress),`"${name}" should reach ${expectProgress}; saw ${now} / ${await text('toast')}`);
   step(`${name} -> ${now}`);
  }
+ // A route sign walks first, and the objective can change on the way; wait for the new map section itself.
+ async function arrive(re){await page.waitForFunction(r=>new RegExp(r).test(document.getElementById('placeNumber').textContent),re.source,{timeout:90000});}
  async function explore(id){await tap(page.locator('#mapToggle'));await tap(page.locator(`[data-place="${id}"]`));await page.waitForTimeout(1500);}
  async function equip(name){const b=page.locator('#toolChoices button[aria-pressed="false"]',{hasText:name});if(await b.count()){await tap(b.first());await page.waitForTimeout(500);}assert.match(await text('toolStatus'),new RegExp(name+' equipped'));}
 
@@ -59,7 +61,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  assert.equal(await text('dollCount'),'1/16');
  await explore('museum');await snap('museum');
  await label('Follow the boardwalk to Wetlands');
- assert.match(await text('placeNumber'),/WETLAND/);
+ await arrive(/WETLAND/);
  await label('Release rain into the wetland model','1/8');
  await label('Clear boardwalk litter 1','2/8');
  await label('Clear boardwalk litter 2','3/8');
@@ -77,7 +79,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  // 0.6: Desert Wash and Sea Ice Edge, each through its Home Park arch.
  await explore('nectar');
  await label('Follow the trail to the Desert Wash');
- assert.match(await text('placeNumber'),/DESERT/);
+ await arrive(/DESERT/);
  await label('Read the soil crust sign','0/9');
  await label('Borrow the binoculars','1/9');
  await label('Watch the tortoise through binoculars','2/9');
@@ -95,10 +97,10 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Pour again and compare the runoff','✓');
  await label('Collect Saguaro sprout doll');
  assert.equal(await text('dollCount'),'3/16');await snap('desert-done');
- await label('Return to Home Park');assert.match(await text('placeNumber'),/HOME PARK/);
+ await label('Return to Home Park');await arrive(/HOME PARK/);
  await explore('river');
  await label('Follow the flags to the Sea Ice Edge');
- assert.match(await text('placeNumber'),/SEA ICE/);
+ await arrive(/SEA ICE/);
  await label('Borrow the ice drill','1/8');
  await label('Lay the thin white card on ice block 1','2/8');
  await label('Lay the thin dark card on ice block 2','3/8');
