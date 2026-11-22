@@ -141,7 +141,7 @@ Found by playing the real WebGL game in headless Chromium (software rendering) a
 
 ## Desert Wash and Sea Ice Edge — 0.6 candidate
 
-On November 21, 2026 Jason asked for the planned levels and features to be built. The README's "desert and ice sections are planned later additions" are now real map sections on branch `claude/le-0.6-desert-ice`. This branch is local only: not pushed, merged or deployed. It continues the 0.5.1 candidate (`0483959` plus handoff `e7d4fc5`). The graphics, explorer, camera and controls are unchanged, and so are the 14 earlier activities, their IDs, the walls and the guardrails.
+On November 21, 2026 Jason asked for the planned levels and features to be built. The README's "desert and ice sections are planned later additions" are now real map sections on branch `claude/le-0.6-desert-ice`. This branch was pushed to GitHub on November 21 with Jason's go-ahead. It is not merged or deployed. It continues the 0.5.1 candidate (`0483959` plus handoff `e7d4fc5`). The graphics, explorer, camera and controls are unchanged, and so are the 14 earlier activities, their IDs, the walls and the guardrails.
 
 Planning and review:
 
