@@ -12,10 +12,10 @@ export function buildReturns(ws){
  const w=ws.w,{board}=ws.h,done=zone=>w.events.done(zone);
  const shown=(zone,mesh)=>w.visuals.push(()=>mesh.visible=done(zone));
  const note=(zone,region,x,z,text)=>{const g=new T.Group();stick(g,[0,0,0],[0,1.3,0],.06,'#9c8160');board(g,text,0,1.35,.05,1.6);ws.add(zone,'return','See what changed here',x,z,g,()=>done(zone),()=>w.events.message(RETURN_NOTES[zone]),region);shown(zone,g);};
- // Garden: wildflowers around the planting beds and a visiting monarch.
+ // Garden: wildflowers around the planting beds; a monarch only passes by now and then (Vibe LE SETUPv16: no resident wildlife).
  const garden=new T.Group();for(const [x,z,c] of [[-9.6,15.4,'#e5a75d'],[-7.4,15.3,'#c98bd6'],[-9.5,17,'#f2c94c'],[-4.9,15.4,'#e5a75d'],[-4.8,17,'#c98bd6'],[-7.1,16.9,'#f2c94c']])flower(garden,x,z,c,1.1);
  const monarch=creature('monarch',{scale:.45});garden.add(monarch);w.park.add(garden);w.animals.push(monarch);shown('garden',garden);
- w.visuals.push(()=>{const t=w.time*.7;monarch.position.set(-7.1+Math.sin(t)*2.4,1+Math.sin(w.time*1.3)*.12,16.2+Math.cos(t)*.9);monarch.rotation.y=-t;});
+ w.visuals.push(()=>{const p=(w.time/40)%1;monarch.visible=p<.25;const x=-12+p*4*10;monarch.position.set(x,1.1+Math.sin(w.time*1.3)*.15,16.2+Math.sin(x*.8)*.6);monarch.rotation.y=Math.PI/2;});
  note('garden','park',-6.6,13.4,'WHAT CHANGED?');
  // Wetland: established reed clumps along the planted edge (the sediment model already slows).
  const reeds=new T.Group();for(const [x,z] of [[-3.7,-.3],[-2.4,-1.6],[-3.6,-3.3],[-2.3,-4.6],[-3.1,-2.4]])for(let j=0;j<5;j++)stick(reeds,[x+(j%3-1)*.14,0,z+Math.floor(j/3)*.14],[x+(j%3-1)*.14,.9+(j%2)*.25,z+Math.floor(j/3)*.14],.025,'#7d9f6b');
