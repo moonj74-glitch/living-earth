@@ -1,4 +1,4 @@
-import {ball,box,cylinder,stick,ring,material,creature,flower,tree} from './creatures.js?v=0.6';
+import {ball,box,cylinder,stick,ring,material,creature,flower,tree} from './creatures.js?v=0.7';
 const T=window.THREE;
 export const extraPlaces=[
  {id:'nectar',name:'Nectar Trail',number:'08',pos:[-15,4],title:'A trail of\nlittle landings.',description:'Connect flowers into\na patch of nectar.'},

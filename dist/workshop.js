@@ -1,6 +1,7 @@
-import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.6';
-import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.6';
-import {buildBiomes} from './biomes.js?v=0.6';
+import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.7';
+import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.7';
+import {buildBiomes} from './biomes.js?v=0.7';
+import {buildReturns} from './returns.js?v=0.7';
 const T=window.THREE;
 export const fieldPlaces=[
  {id:'garden',name:'Garden Workshop',number:'14',pos:[-7,15],region:'park',title:'Fetch. Dig.\nGrow something.',description:'A shovel, a wheelbarrow,\nand a little patient care.'},
@@ -11,7 +12,7 @@ export const fieldDetails={
  wetland:{title:'Care for a living wetland',description:'Watch rain move, clear litter, prepare marked plots, and plant reeds.',actions:{'rain-model':'Wetlands can hold water and slow its movement.','litter-1':'Litter cleared from the boardwalk edge.','litter-2':'Another clear edge for the habitat.','dig-reed-1':'The first marked restoration plot is prepared.','plant-reed-1':'A patch of wetland vegetation is planted.','dig-reed-2':'The second marked plot is ready.','plant-reed-2':'Vegetation helps slow water and trap suspended sediment in this model.','sample-water':'Clearer-looking water is not proof it is safe to drink. Real monitoring is still needed.'}}
 };
 export class FieldWorkshop{
- constructor(w,h){this.w=w;this.h=h;this.busy=null;this.checkpointTime=0;this.rainTime=0;this.socket=new T.Group();this.socket.position.set(.4,.95,-.2);w.player.add(this.socket);this.held={shovel:toolModel('shovel'),wateringcan:toolModel('wateringcan'),binoculars:toolModel('binoculars'),icedrill:toolModel('icedrill')};Object.values(this.held).forEach(m=>this.socket.add(m));this.waterDrops=[];for(let i=0;i<7;i++){const drop=ball(this.socket,'#badcce',[0,0,0],[.025,.055,.025]);this.waterDrops.push(drop);}this.buildGarden();this.buildWetland();buildBiomes(this);}
+ constructor(w,h){this.w=w;this.h=h;this.busy=null;this.checkpointTime=0;this.rainTime=0;this.socket=new T.Group();this.socket.position.set(.4,.95,-.2);w.player.add(this.socket);this.held={shovel:toolModel('shovel'),wateringcan:toolModel('wateringcan'),binoculars:toolModel('binoculars'),icedrill:toolModel('icedrill')};Object.values(this.held).forEach(m=>this.socket.add(m));this.waterDrops=[];for(let i=0;i<7;i++){const drop=ball(this.socket,'#badcce',[0,0,0],[.025,.055,.025]);this.waterDrops.push(drop);}this.buildGarden();this.buildWetland();buildBiomes(this);buildReturns(this);}
  state(){return this.w.events.state();}
  message(s){this.w.events.message(s);}
  step(zone,id,tool,time=1.1){if(this.busy)return this.message('Finish this action first.');if(tool)try{requireTool(this.state(),tool);}catch(e){this.message(e.message);return;}this.w.keys.clear();this.w.destination=null;this.w.route=[];this.busy={zone,id,tool,time,total:time};}
