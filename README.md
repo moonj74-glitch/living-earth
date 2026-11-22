@@ -218,3 +218,16 @@ All on commit `9b2fa32` unless stated otherwise. Windows 11, Node 26.13.1, Playw
 - **Not tested:** physical iPhone Safari touch, audio, real-device performance, and Jason's judgment of feel and fun. `tests/smoke.cjs` still targets the retired 2D build.
 
 **Delivery:** refresh the game screen, or close the old game tab and reopen the updated play link. Keep this reminder with every update.
+
+## Return visits — 0.7 candidate (local)
+
+GPT chose this outcome in LE SETUPv14: "Return and see the care you gave." When a habitat's own activity is complete, the place keeps showing the care given, and one optional sign explains it:
+
+- **Garden Workshop:** native wildflowers around the planted beds, and a monarch that visits.
+- **Wetlands:** established reed clumps along the planted edge. The existing sediment model already shows the water slowing.
+- **Desert Wash:** the saguaro stays tiny, marked by a stone ring and a growth stake. There is no time jump and no fast growth. Source: NPS, How Saguaros Grow (about 1 to 1.5 inches in the first eight years).
+- **Sea Ice Edge:** a field log posts the player's own readings: about 1.5 m at station 1, thinner at station 2.
+
+All of this comes from existing progress. The save schema, keys, activity IDs, controls, collection and 126 slots are unchanged. Every `?v=` is now `0.7`. The signs avoid suggesting instant recovery, guaranteed wildlife, drinkable water, or that measuring repairs the ice.
+
+**Verification (November 22, 2026):** unit 23/23; scene simulation 25/25. The new scene check confirms that partial progress shows no finished scene, that all four signs open after completion, and that reading them grants nothing. A visual check with a disposable save covered the garden, wetland, desert and ice scenes. The desktop and iPhone-emulation browser journeys have not been run on 0.7 yet.
