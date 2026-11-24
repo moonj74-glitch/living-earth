@@ -1,7 +1,7 @@
-import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.7';
-import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.7';
-import {buildBiomes} from './biomes.js?v=0.7';
-import {buildReturns} from './returns.js?v=0.7';
+import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.8';
+import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.8';
+import {buildBiomes} from './biomes.js?v=0.8';
+import {buildReturns} from './returns.js?v=0.8';
 const T=window.THREE;
 export const fieldPlaces=[
  {id:'garden',name:'Garden Workshop',number:'14',pos:[-7,15],region:'park',title:'Fetch. Dig.\nGrow something.',description:'A shovel, a wheelbarrow,\nand a little patient care.'},

@@ -1,10 +1,10 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.7';
-import {routeTo} from './navigation.js?v=0.7';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.7';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.7';
-import {REGIONS,constrainPosition} from './regions.js?v=0.7';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.7';
-import {biomePlaces} from './biomes.js?v=0.7';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.8';
+import {routeTo} from './navigation.js?v=0.8';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.8';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.8';
+import {REGIONS,constrainPosition} from './regions.js?v=0.8';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.8';
+import {biomePlaces} from './biomes.js?v=0.8';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -73,6 +73,8 @@ export class EarthWorld{
  buildRoom(){
  box(this.room,'#d4ba90',[0,-.18,0],[14,.35,9]);for(let i=0;i<14;i++)box(this.room,'#c5a77d',[-6.5+i,.01,0],[.018,.025,9]);box(this.room,'#e9e3c9',[0,3.6,-3],[14,7.2,.25]);box(this.room,'#dadcc0',[-7,3,0],[.2,6,6]);box(this.room,'#dadcc0',[7,3,0],[.2,6,6]);
  cylinder(this.room,'#a1b7a4',[0,.025,1.2],[3.3,.04,2]);ring(this.room,'#dbe1c0',2.85,.06,.05).position.z=1.2;box(this.room,'#8b704f',[0,3,-2.8],[11.8,5.9,.3]);this.wallPanel=box(this.room,'#d9c49f',[0,3,-2.58],[11.4,5.5,.12]);
+ // 0.8 finale: bunting across the shelf frame once all 16 activities are complete (derived, never saved).
+ this.bunting=new T.Group();const sag=x=>5.95-.22*Math.cos(x/5.8*Math.PI/2);for(let i=0;i<12;i++){const x=-5.5+i;stick(this.bunting,[x,sag(x),-2.35],[x+1,sag(x+1),-2.35],.015,'#8b704f');const f=new T.Mesh(new T.ConeGeometry(.2,.38,3),material(['#e0795a','#f2c94c','#8fb7a0','#c98bd6','#7fb3d5'][i%5]));f.rotation.x=Math.PI;f.scale.z=.3;f.position.set(x+.5,sag(x+.5)-.2,-2.33);this.bunting.add(f);}this.room.add(this.bunting);this.visuals.push(()=>this.bunting.visible=Object.keys(CATALOG).every(id=>this.events.done(id)));
  this.slotMeshes=[];this.dollMeshes=[];for(let row=0;row<3;row++){const y=1.15+row*1.65;box(this.room,'#b19065',[0,y,-1.85],[12,.19,1.8]);box(this.room,'#ddc7a2',[0,y+.02,-.92],[12,.13,.10]);for(let col=0;col<6;col++){const i=row*6+col,x=-4.9+col*1.96;const slot=new T.Group();slot.position.set(x,y+.14,-1.85);this.room.add(slot);this.slotMeshes.push(slot);const label=document.createElement('button');label.className='world-label shelf-slot';label.textContent='＋';label.setAttribute('aria-label','Shelf space '+(i+1));label.addEventListener('click',()=>this.events.placeDoll(this.wallIndex()*SLOTS_PER_WALL+i));document.getElementById('worldLabels').append(label);this.labels.push({label,position:new T.Vector3(x,y+.55,-.8),slot:i});}}
  this.roomTitle=textBoard(this.room,'YOUR LITTLE WONDERS',0,6.4,-2.8,6.5);for(const x of [-6.1,6.1]){cylinder(this.room,'#d1ac7a',[x,.45,1.5],[.43,.9,.43]);tree(this.room,x,1.5,.45);}
  }

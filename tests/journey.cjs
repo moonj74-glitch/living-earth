@@ -126,6 +126,26 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await p2.locator('#settingsButton').click();await p2.locator('#importSave').setInputFiles(file);await p2.locator('#importMessage').filter({hasText:'restored'}).waitFor({timeout:20000});assert.equal(await p2.locator('#dollCount').textContent(),'4/16');
  await p2.reload();await p2.locator('#loading').waitFor({state:'hidden',timeout:30000});const r=JSON.parse(await p2.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));assert.deepEqual(r,exported);assert.equal(await p2.locator('#dollCount').textContent(),'4/16');
  step('export -> fresh-profile restore -> restart keeps the identical save');
+ // 0.8 finale (LE SETUPv19): synthetic save with 15 activities complete and one ice step left; finish it through the UI.
+ {const {fresh,ACTION_IDS,validateSave}=await import(require('url').pathToFileURL(path.join(__dirname,'../dist/progress.js')).href);
+  const seed=fresh();seed.tools=['shovel','wateringcan','binoculars','icedrill'];seed.position={region:'ice',x:-1,z:1};
+  for(const [z,ids] of Object.entries(ACTION_IDS)){seed.tasks[z]=z==='ice'?ids.filter(x=>x!=='log-findings'):[...ids];if(z!=='ice')seed.completed.push(z);}
+  validateSave(structuredClone(seed));
+  await page.goto(new URL('vendor/THREE-LICENSE.txt',url).href);await page.evaluate(v=>{localStorage.clear();localStorage.setItem('living-earth-regions-v5',v);},JSON.stringify(seed));
+  await page.goto(url);await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
+  await tap(page.locator('#collectionButton'));await page.locator('#leaveCottage').waitFor({state:'visible'});assert.equal(await page.locator('#celebrate').isHidden(),true,'15 complete: no celebration');
+  await tap(page.locator('#leaveCottage'));step('15 of 16 complete: no celebration in the cottage');
+  await label('Record findings in the field notebook','✓');
+  await tap(page.locator('#collectionButton'));await page.locator('#celebrate').waitFor({state:'visible',timeout:20000});await snap('finale-cottage');
+  const keep=s=>{const v=JSON.parse(s);return JSON.stringify([v.completed,v.tasks,v.dolls,v.placements,v.rotations,v.tools,v.barrow]);};
+  const before=keep(await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));
+  await page.locator('#celebrate').focus();await page.keyboard.press('Enter');await page.locator('#panelTitle').filter({hasText:'Thank you, explorer'}).waitFor({timeout:20000});
+  assert.match(await text('panelBody'),/16 thank-yous are still waiting/);await snap('finale-panel');
+  await page.keyboard.press('Escape');await page.locator('#panelBackdrop').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>document.activeElement.id),'celebrate','focus returns to the celebrate button');
+  await tap(page.locator('#celebrate'));await tap(page.locator('#celebrateDone'));await page.locator('#panelBackdrop').waitFor({state:'hidden'});
+  assert.equal(keep(await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5'))),before,'celebrating changes no progress');
+  await tap(page.locator('#leaveCottage'));assert.equal(await page.evaluate(()=>document.body.classList.contains('in-cottage')),false);
+  step('16th activity completed in play; celebration opens by keyboard and touch, skips with Escape, replays, returns focus and changes nothing');}
  assert.deepEqual(errors,[],'no page errors');
  await browser.close();console.log(`PASS: ${mode} journey complete.`);
 })().catch(e=>{console.error('FAIL:',e.message);process.exit(1);});

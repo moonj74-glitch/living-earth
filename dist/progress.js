@@ -1,6 +1,6 @@
-import {IDS,SHELVES,SLOTS_PER_WALL,CATALOG,unlockedShelves,canPlace} from './collection.js?v=0.7';
-import {validPoint,REGIONS} from './regions.js?v=0.7';
-import {TOOL_NAMES} from './tools.js?v=0.7';
+import {IDS,SHELVES,SLOTS_PER_WALL,CATALOG,unlockedShelves,canPlace} from './collection.js?v=0.8';
+import {validPoint,REGIONS} from './regions.js?v=0.8';
+import {TOOL_NAMES} from './tools.js?v=0.8';
 export {IDS};
 export const SAVE_KEY='living-earth-regions-v5';
 export const V4_KEY='living-earth-tools-v4';
