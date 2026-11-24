@@ -9,6 +9,31 @@ This document is self-contained. It moves Living Earth development from a Claude
 
 ---
 
+## 0. Current state (updated November 24, 2026, by the local Claude Code chat)
+
+Sections 1–9 below are the original LE SETUPv3 handoff and are kept as history. Where they differ, this section and the README are current.
+
+- **Branch:** `claude/le-0.6-desert-ice`, local clone at `C:UsersjasonClaude-Plugin-Testliving-earth`, `core.autocrlf=false`.
+  - Pushed to GitHub with Jason's go-ahead: `38fe8a7` (0.6).
+  - Local only after that: 0.7 and 0.8. Not merged, deployed or published.
+- **Built since 0.5.1:**
+  - **0.6:** the planned Desert Wash and Sea Ice Edge sections, the binoculars and ice-drill tools, and two dolls and cards (16 activities in all). Saves use schema 5 on `living-earth-regions-v5`; v4 and older keys are only read.
+  - **0.7:** return visits. Each finished habitat shows the care given, with one optional note.
+  - **0.8:** a finale. Once all 16 activities are complete, the cottage gets bunting and an optional, replayable **Celebrate your journey** thank-you.
+  - All `?v=` are `0.8`.
+- **Every planned level and feature on record is built.** GPT (LE SETUPv19) holds the field journal, ambient sound and any further features until Jason's playtest shows a concrete need.
+- **Evidence on 0.8 (`4279844`):**
+  - unit tests: 23/23;
+  - scene simulation: 26/26;
+  - browser journey: desktop 52/52; the iPhone 13 emulation result is in the README;
+  - Vibe reviews: LE SETUPv7, v9, v16, v21 and v23 (findings fixed or answered).
+- **Still untested:** physical iPhone Safari, audio, real-device performance, and Jason's judgment of fun.
+- **Next (needs Jason):**
+  - decide whether to push 0.7 and 0.8;
+  - merge and publish a private playtest;
+  - play on a physical iPhone in Safari.
+- **Handoff codes:** the next new one is **LE SETUPv24**.
+
 ## 1. What we're building
 
 **Living Earth · Little Wonders** is Jason Moon's 3D browser nature game for general players, kids included. You walk an explorer around a small stylized park, help real habitats through hands-on activities, and earn a collectible doll and collector card for each one. Then you arrange the dolls on shelves in your Collection Cottage. Learning happens by doing things in the world. Reading is optional, in a field guide and on the cards.
@@ -21,7 +46,7 @@ This document is self-contained. It moves Living Earth development from a Claude
   - Tools and regions (0.5): **Garden Workshop.** Borrow the shovel, equip it, dig two marked beds, take and push the wheelbarrow, load soil/compost, tip it by the beds, plant seedlings, borrow the watering can, water. **Wetland Boardwalk** is a separate map reached by the Wetlands arch near the museum. There you pull the rain lever, clear two pieces of litter, dig two plots with the shovel, plant reeds and compare the outgoing water. The wetland activity unlocks once the garden is done; the map is explorable before that.
 - **Collection:** 7 walls × 18 shelf spaces = 126. The "First finds" wall is always available. One wall per type (Insects, Plants, Mammals, Amphibians, Fungi, Ecological history) unlocks with your first doll of that type. The tray shows every doll as "In pocket" or "On [wall] · shelf [n]."
 - **Teaching guardrails already built in:** clearer-looking water is never presented as proof it's safe to drink. Digging only happens at marked sites. Plant growth is shown as a simplified model. The Gulf turtle and the river otter are symbolic collectibles. Keep these.
-- **Planned later, not built:** desert and ice sections. Don't add inactive doors for them.
+- **Planned later, not built (at the time):** desert and ice sections. They were built in 0.6 (see section 0).
 
 ## 2. Where the source is
 
