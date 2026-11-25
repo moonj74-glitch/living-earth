@@ -25,7 +25,7 @@ Sections 1–9 below are the original LE SETUPv3 handoff and are kept as history
 - **Evidence on 0.8 (`4279844`):**
   - unit tests: 23/23;
   - scene simulation: 26/26;
-  - browser journey: desktop 52/52; the iPhone 13 emulation result is in the README;
+  - browser journeys: desktop 52/52 (`4279844`) and iPhone 13 emulation 54/54 (`7e4947c`), no page errors;
   - Vibe reviews: LE SETUPv7, v9, v16, v21 and v23 (findings fixed or answered).
 - **Still untested:** physical iPhone Safari, audio, real-device performance, and Jason's judgment of fun.
 - **Next (needs Jason):**

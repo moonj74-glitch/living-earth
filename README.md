@@ -231,3 +231,24 @@ GPT chose this outcome in LE SETUPv14: "Return and see the care you gave." When 
 All of this comes from existing progress. The save schema, keys, activity IDs, controls, collection and 126 slots are unchanged. Every `?v=` is now `0.7`. The signs avoid suggesting instant recovery, guaranteed wildlife, drinkable water, or that measuring repairs the ice.
 
 **Verification (November 22, 2026):** unit 23/23; scene simulation 25/25. The new scene check confirms that partial progress shows no finished scene, that all four signs open after completion, and that reading them grants nothing. A visual check with a disposable save covered the garden, wetland, desert and ice scenes. On November 23, 2026 the browser journeys passed on `02e9abf` (GPU Chromium, fresh profiles, disposable data): desktop 49/49 steps and iPhone 13 emulation 51/51 steps, with no page errors. That commit includes the Vibe LE SETUPv16 fix, which makes the garden monarch pass by only now and then. Still untested: physical iPhone Safari, audio and real-device performance.
+
+## Celebrate your journey — 0.8 candidate (local)
+
+GPT chose this outcome in LE SETUPv19. When all 16 activities are complete, in any order and whether or not every reward has been collected, the Collection Cottage gains:
+
+- bunting across the shelf frame;
+- an optional gold **Celebrate your journey** button, with one gentle hint per session.
+
+The button opens a short thank-you panel. It acknowledges what the player did and keeps the sea-ice research separate from habitat care. It claims no real-world impact. If any thank-yous have not been collected, the panel says they are still waiting. The panel can be skipped with Escape, the close button or **Back to my shelves**, and it can be replayed. Closing it returns focus to the button that opened it. The pennants stay still when Reduce motion is on (in the game or the system), and the chime is silent when sounds are off.
+
+Nothing is saved, collected or rearranged. The save schema, keys and IDs are unchanged. Every `?v=` is now `0.8`. GPT asked to stop adding features here until Jason's playtest finds a concrete need. The field journal and ambient sound are deferred.
+
+**Verification (November 24, 2026):**
+- unit tests: 23/23;
+- scene simulation: 26/26 (no bunting at 15 complete; bunting at 16, in any order);
+- Vibe LE SETUPv21 bounded review: no findings;
+- manual keyboard check: Enter opens the panel, Escape closes it, and focus returns to the button;
+- browser journeys (GPU Chromium, fresh profiles, disposable data, no page errors): desktop 52/52 on `4279844` and iPhone 13 emulation 54/54 on `7e4947c`. In both, the 16th activity is finished in play from a synthetic save, and the celebration opens, is skipped, is replayed and leaves progress unchanged. The first iPhone attempt on `7e4947c` timed out while tapping a moving garden label on a busy PC; the single rerun passed.
+
+Still untested: physical iPhone Safari, audio and real-device performance.
+
