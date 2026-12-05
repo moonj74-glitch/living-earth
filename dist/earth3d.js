@@ -1,10 +1,10 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.6';
-import {routeTo} from './navigation.js?v=0.6';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.6';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.6';
-import {REGIONS,constrainPosition} from './regions.js?v=0.6';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.6';
-import {biomePlaces} from './biomes.js?v=0.6';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.6.1';
+import {routeTo} from './navigation.js?v=0.6.1';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.6.1';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.6.1';
+import {REGIONS,constrainPosition} from './regions.js?v=0.6.1';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.6.1';
+import {biomePlaces} from './biomes.js?v=0.6.1';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -116,11 +116,15 @@ export class EarthWorld{
  // A route sign in front of the camera stays labelled just above the bottom panels instead of hiding behind them.
  if(travel&&v.z>=0&&v.z<=1)y=Math.min(y,this.height-(this.width<=700?252:102));
  // A nearby object just past the left or right edge (common in portrait) keeps a tappable label pinned to that edge.
- const side=edge&&v.z>=0&&v.z<=1&&y>=65&&(x<20?'left':x>this.width-20?'right':'');if(side){x=side==='left'?0:this.width;y=Math.max(110,Math.min(this.height-230,y));}label.classList.toggle('edge-left',side==='left');label.classList.toggle('edge-right',side==='right');
+ const side=edge&&v.z>=0&&v.z<=1&&y>=65&&(x<20?'left':x>this.width-20?'right':'');if(side){x=side==='left'?0:this.width;y=Math.max(110,Math.min(this.height-230,y));
+ // 0.6.1: a pinned label never sits over the explorer; it moves just above the hat or below the boots, whichever is closer.
+ const b=this.explorerBox,lw=label.offsetWidth||0,lh=label.offsetHeight||28,lx0=side==='left'?6:this.width-6-lw;if(b&&lx0<b.x1&&lx0+lw>b.x0&&y-lh<b.y1&&y>b.y0){const up=b.y0,down=b.y1+lh,okUp=up-lh>=65,okDown=down<=this.height-(this.width<=700?250:100);y=okUp&&(!okDown||y-up<=down-y)?up:okDown?down:y;}}label.classList.toggle('edge-left',side==='left');label.classList.toggle('edge-right',side==='right');
  if(!side&&(v.z>1||v.z<0||x<20||x>this.width-20||y<65||y>this.height-(this.width<=700?250:100))){label.hidden=true;return;}label.hidden=false;
  // Keep the whole label on narrow phone screens; its pointer still aims at the object.
  const half=(label.offsetWidth||0)/2,cx=Math.max(half+6,Math.min(this.width-half-6,x));label.style.left=cx+'px';label.style.top=y+'px';label.style.setProperty?.('--tip',Math.round(Math.max(12-half,Math.min(half-12,x-cx)))+'px');}
- updateLabels(){this.nearest=null;let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<(o.zone==='travel'?14:8.3))active.push({o,d});else o.label.hidden=true;}
+ // Where the explorer stands on screen (boots to hat, with a margin), so pinned labels can keep clear of it.
+ screenBox(){if(this.inside||!this.camera||!this.width)return null;const pts=[0,1.85].map(h=>this.playerPos.clone().add(new T.Vector3(0,h,0)).project(this.camera));if(pts.some(v=>v.z<0||v.z>1))return null;const sx=v=>(v.x*.5+.5)*this.width,sy=v=>(-v.y*.5+.5)*this.height;const y0=Math.min(...pts.map(sy)),y1=Math.max(...pts.map(sy)),m=Math.max(18,(y1-y0)*.4);return {x0:Math.min(...pts.map(sx))-m,x1:Math.max(...pts.map(sx))+m,y0:y0-8,y1:y1+6};}
+ updateLabels(){this.nearest=null;this.explorerBox=this.screenBox();let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<(o.zone==='travel'?14:8.3))active.push({o,d});else o.label.hidden=true;}
  // At most three world labels are visible; the scene carries navigation.
  // Route signs to another map section stay labelled from farther away and do not use one of the three nearby slots.
  let shown=0;active.sort((a,b)=>a.d-b.d).forEach(({o})=>{if(o.zone!=='travel'&&shown++>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label,true,o.zone==='travel');o.label.classList.toggle('active',o===this.nearest);});
