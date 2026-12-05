@@ -9,20 +9,22 @@ This document is self-contained. It moves Living Earth development from a Claude
 
 ---
 
-## 0. Current state (updated November 24, 2026, by the local Claude Code chat)
+## 0. Current state (updated December 5, 2026, by the local Claude Code chat)
 
 Sections 1–9 below are the original LE SETUPv3 handoff and are kept as history. Where they differ, this section and the README are current.
 
 - **Branch:** `claude/le-0.6-desert-ice`, local clone at `C:UsersjasonClaude-Plugin-Testliving-earth`, `core.autocrlf=false`.
   - Pushed to GitHub with Jason's go-ahead: `38fe8a7` (0.6).
-  - Local only after that: 0.7 and 0.8. Not merged, deployed or published.
+  - Local only after that: 0.7, 0.8, 0.8.1 and 0.9. Not merged, deployed or published.
 - **Built since 0.5.1:**
   - **0.6:** the planned Desert Wash and Sea Ice Edge sections, the binoculars and ice-drill tools, and two dolls and cards (16 activities in all). Saves use schema 5 on `living-earth-regions-v5`; v4 and older keys are only read.
   - **0.7:** return visits. Each finished habitat shows the care given, with one optional note.
   - **0.8:** a finale. Once all 16 activities are complete, the cottage gets bunting and an optional, replayable **Celebrate your journey** thank-you.
-  - All `?v=` are `0.8`.
-- **Every planned level and feature on record is built.** GPT (LE SETUPv19) holds the field journal, ambient sound and any further features until Jason's playtest shows a concrete need.
-- **Evidence on 0.8 (`4279844`):**
+  - **0.8.1:** seven player-facing bug fixes from a code review (see README).
+  - **0.9:** the field journal, **Find my next discovery** (GPT LE SETUPv21), in Explore and the field guide. It is derived from progress only and saves nothing.
+  - All `?v=` are `0.9`.
+- **Every planned level and feature on record is built.** GPT (LE SETUPv19) held further features until Jason's playtest; LE SETUPv21 then released the field journal, now built. Ambient sound stays held.
+- **Evidence:** 0.8.1 journeys desktop 52/52 and iPhone 54/54; 0.9 unit 24/24, scene 26/26, `tests/journal.cjs` 6/6 desktop and iPhone. **Earlier evidence on 0.8 (`4279844`):**
   - unit tests: 23/23;
   - scene simulation: 26/26;
   - browser journeys: desktop 52/52 (`4279844`) and iPhone 13 emulation 54/54 (`7e4947c`), no page errors;

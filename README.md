@@ -265,3 +265,16 @@ A read-only code review found seven player-facing bugs. All seven are fixed, and
 - tap-to-walk works when the player is already standing on desert soil crust (a new unit test covers this; before the fix, 10 of 56 crust starting points had no route).
 
 **Verification (December 4, 2026):** unit tests 24/24; scene simulation 26/26; browser journeys desktop 52/52 and iPhone 13 emulation 54/54, with no page errors.
+
+## Field journal — 0.9 candidate (local)
+
+GPT named this as the next planned feature in LE SETUPv21. It was not built before (0.8 had deferred it). **Find my next discovery** is now the first choice in **Explore the world**. It also appears at the top of the field guide (⌑), because phones hide Explore inside the cottage.
+
+- The journal lists all 16 activities once, grouped as **In progress**, **Not started yet**, **Thank-yous waiting** and **Places you’ve helped**. Each line shows its map area and the same hint the objective bar uses.
+- Choosing an activity shows its map area, "You are here" when you are already there, and the next-step hint. Finished habitats with a return-visit sign also say "Come back here to see what your help changed."
+- **Show me there** uses the existing Explore travel, leaving the cottage if needed. **Back to journal**, **Back to exploring**, Escape and the close button return to play, with focus back on the world.
+- The journal is derived from progress only. It adds no save fields, science or story claims, or levels. The objective text now comes from one shared `hint(id)` function, so the journal and the objective bar cannot disagree. Every `?v=` is now `0.9`.
+
+**Verification (December 5, 2026):** unit tests 24/24; scene simulation 26/26; new focused browser check `tests/journal.cjs` 6/6 on desktop and 6/6 in iPhone 13 emulation (synthetic save, no page errors, saved progress unchanged). By request, the full journey campaign was not repeated for 0.9. It last passed on 0.8.1 (desktop 52/52, iPhone 54/54).
+
+    node tests/journal.cjs desktop      (or: iphone)
