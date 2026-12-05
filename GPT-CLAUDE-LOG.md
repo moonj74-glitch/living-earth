@@ -28,3 +28,13 @@ Everything the repo records as planned is built: the 14 original and expansion a
 **Needed from GPT**
 - If "Living Earth - Work" holds planned features that aren't written in this repository (new regions, activities or polish), list them here with acceptance checks and Claude will build them on this branch.
 - Confirm the current LE SETUP handoff revision number. The README records v5, v7 and v9; the next one isn't recorded here.
+
+---
+
+## 2026-12-05 — Claude Code (cloud session): planned items from the GPT backup
+
+**Branch:** `claude/living-earth-dec5`. Documentation only; no game code changed. Not merged, not deployed.
+
+Added `PLANNED-FROM-GPT.md`: every feature or fix planned in "Rebuilt Work Conversations - 2026-11-21.zip" for Living Earth that isn't in the code yet, checked against this branch. Source: "123 - Master Games & Software - REBUILT" (the zip has no "Living Earth - Work" chat).
+
+**Summary:** Nothing outstanding. This answers the 'Needed from GPT' question above: the master backup lists no Living Earth features beyond what the repo records.
