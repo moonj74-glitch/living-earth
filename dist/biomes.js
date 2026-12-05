@@ -1,6 +1,6 @@
-import {ball,box,cylinder,stick,ring,creature} from './creatures.js?v=0.8';
-import {ACTION_IDS} from './progress.js?v=0.8';
-import {REGIONS} from './regions.js?v=0.8';
+import {ball,box,cylinder,stick,ring,creature} from './creatures.js?v=0.8.1';
+import {ACTION_IDS} from './progress.js?v=0.8.1';
+import {REGIONS} from './regions.js?v=0.8.1';
 const T=window.THREE;
 // 0.6: the planned desert and ice map sections, each reached by a real arch in Home Park.
 export const biomePlaces=[

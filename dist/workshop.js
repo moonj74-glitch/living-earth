@@ -1,7 +1,7 @@
-import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.8';
-import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.8';
-import {buildBiomes} from './biomes.js?v=0.8';
-import {buildReturns} from './returns.js?v=0.8';
+import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.8.1';
+import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.8.1';
+import {buildBiomes} from './biomes.js?v=0.8.1';
+import {buildReturns} from './returns.js?v=0.8.1';
 const T=window.THREE;
 export const fieldPlaces=[
  {id:'garden',name:'Garden Workshop',number:'14',pos:[-7,15],region:'park',title:'Fetch. Dig.\nGrow something.',description:'A shovel, a wheelbarrow,\nand a little patient care.'},
@@ -51,7 +51,7 @@ export class FieldWorkshop{
  }
  update(dt){const w=this.w,s=this.state();this.waterDrops.forEach((p,i)=>{p.visible=this.busy?.tool==='wateringcan';const t=(w.time*2+i*.13)%1;p.position.set((i%3-1)*.05,-.1-t*.7,-.45-t*.1);});for(const [id,m] of Object.entries(this.held))m.visible=s.equipped===id&&!s.barrow.attached;const b=s.barrow;if(this.barrow.parent!==w.regions[b.region])w.regions[b.region].add(this.barrow);this.barrowObject.region=b.region;
  if(!w.paused&&!w.inside){if(b.attached){const a=w.player.rotation.y;b.region=w.region;b.x=w.playerPos.x-Math.sin(a)*1.45;b.z=w.playerPos.z-Math.cos(a)*1.45;this.barrow.rotation.y=a;this.barrow.userData.wheel.rotation.z+=w.velocity.length()*dt/.28;}this.checkpointTime+=dt;if(this.checkpointTime>1.5&&b.attached&&w.velocity.length()>.1){this.checkpointTime=0;w.events.checkpoint?.();}this.rainTime=Math.max(0,this.rainTime-dt);
-  if(this.busy){this.busy.time-=dt;const p=1-Math.max(0,this.busy.time)/this.busy.total;this.socket.rotation.x=this.busy.tool==='shovel'?-Math.sin(p*Math.PI)*1.35:0;this.socket.rotation.z=this.busy.tool==='wateringcan'?-Math.sin(p*Math.PI)*.9:0;this.socket.rotation.y=this.busy.tool==='icedrill'?p*Math.PI*8:0;if(this.busy.tool==='binoculars')this.socket.position.set(0,1.5,-.32);if(this.busy.time<=0){const a=this.busy;this.busy=null;this.socket.rotation.set(0,0,0);this.socket.position.set(.4,.95,-.2);w.events.action(a.zone,a.id);}}
+  if(this.busy){this.busy.time-=dt;const p=1-Math.max(0,this.busy.time)/this.busy.total;this.socket.rotation.x=this.busy.tool==='shovel'?-Math.sin(p*Math.PI)*1.35:0;this.socket.rotation.z=this.busy.tool==='wateringcan'?-Math.sin(p*Math.PI)*.9:0;this.socket.rotation.y=this.busy.tool==='icedrill'&&!w.reduced?p*Math.PI*8:0;if(this.busy.tool==='binoculars')this.socket.position.set(0,1.5,-.32);if(this.busy.time<=0){const a=this.busy;this.busy=null;this.socket.rotation.set(0,0,0);this.socket.position.set(.4,.95,-.2);w.events.action(a.zone,a.id);}}
  }
  this.barrow.position.set(b.x,0,b.z);this.barrow.userData.loadMesh.visible=b.load==='compost';this.barrowObject.position.set(b.x,0,b.z);
  }

@@ -252,3 +252,16 @@ Nothing is saved, collected or rearranged. The save schema, keys and IDs are unc
 
 Still untested: physical iPhone Safari, audio and real-device performance.
 
+## 0.8.1 bug fixes (local)
+
+A read-only code review found seven player-facing bugs. All seven are fixed, and every `?v=` is now `0.8.1`:
+
+- when saving is blocked (for example, another tab changed progress), the save error toast appears once instead of replacing every lesson;
+- Tab no longer escapes the Settings panel past the hidden backup-file input;
+- Space on a focused button presses that button instead of acting in the world;
+- the system Reduce motion setting is honored in the 3D world as well as the in-game toggle, and reduced motion now also stills the reward figurine bob and spin, the ice-drill spin and the garden monarch;
+- the Celebrate button updates after a backup is restored inside the cottage;
+- Explore choices and the wordmark say "Finish this action first." during a timed tool action instead of silently doing nothing;
+- tap-to-walk works when the player is already standing on desert soil crust (a new unit test covers this; before the fix, 10 of 56 crust starting points had no route).
+
+**Verification (December 4, 2026):** unit tests 24/24; scene simulation 26/26; browser journeys desktop 52/52 and iPhone 13 emulation 54/54, with no page errors.
