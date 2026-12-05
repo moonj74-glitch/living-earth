@@ -218,3 +218,20 @@ All on commit `9b2fa32` unless stated otherwise. Windows 11, Node 26.13.1, Playw
 - **Not tested:** physical iPhone Safari touch, audio, real-device performance, and Jason's judgment of feel and fun. `tests/smoke.cjs` still targets the retired 2D build.
 
 **Delivery:** refresh the game screen, or close the old game tab and reopen the updated play link. Keep this reminder with every update.
+
+## Phone edge labels — 0.6.1 candidate
+
+Continues the 0.6 candidate (`claude/le-0.6-desert-ice`, `38fe8a7`) on branch `claude/living-earth-dec5`, December 5, 2026. Not merged or deployed. Graphics, controls, activities, rewards, photos and the save format (schema 5, `living-earth-regions-v5`) are unchanged.
+
+- Fixes the open item from 0.5.1: in phone portrait, a label pinned to the left or right screen edge could sit right over the explorer. A phone-sized simulation found it at the wetland rain lever and restoration plot, the desert sunny spot and demonstration tray, the garden soil pile, and four places on the sea ice. A pinned label now moves just above the explorer's hat or below the boots, whichever is closer, and stays tappable.
+- All `?v=` query strings and the field-guide footer moved to 0.6.1 together.
+
+### Verification for 0.6.1
+
+Run in a Claude Code cloud container (Linux, Node 22.23.5) on the commits recorded in `GPT-CLAUDE-LOG.md`.
+
+- `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs`: 23/23 passed.
+- `node tests/scene.mjs`: 25/25 PASS. The new check walks the wetland, desert and sea-ice activities at 390×844 with labels sized as a phone draws them and asserts that no edge-pinned label covers the explorer (95 pinned labels checked). It fails on the 0.6 source and passes here. Real Three.js geometry with a stub renderer; not a GPU test.
+- **Not run here:** `tests/journey.cjs` (this container couldn't download Playwright's Chromium), physical iPhone Safari, audio, real-device performance and Jason's judgment of feel and fun.
+
+**Delivery:** refresh the game screen, or close the old game tab and reopen the updated play link. Keep this reminder with every update.

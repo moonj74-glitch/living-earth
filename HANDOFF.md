@@ -3,6 +3,11 @@ This goes to the new Living Earth local Claude Code chat
 
 # Living Earth — handoff to a local programming chat
 
+> **Current state, December 5, 2026 (read this first).** Sections 2, 3 and 8 below describe November 16 and are out of date.
+> - Newest work branch: `claude/living-earth-dec5` (0.6.1 candidate), built on `claude/le-0.6-desert-ice` (0.6: Desert Wash and Sea Ice Edge, 16 activities, saves on `living-earth-regions-v5`). Neither is merged into `main` or deployed.
+> - Every section that was planned is now built. What's left needs Jason: a physical iPhone Safari playthrough, his judgment of feel and fun, and his go-ahead to merge and publish a private playtest.
+> - Start with `CLAUDE.md` (rules and checks) and the newest entries in `GPT-CLAUDE-LOG.md` (what each side changed and what it needs).
+
 Begin your reply with: **Received by: [your actual AI/tool name]**. Then confirm in a few lines that you can read the repository and that you see the commit listed under "Where the source is." If anything below can't be read or reached, say so plainly. Don't claim access you don't have.
 
 This document is self-contained. It moves Living Earth development from a Claude Code **cloud** session to a Claude Code chat on Jason's own computer. It replaces nothing in the repository's README; it summarizes it and adds the current state.
