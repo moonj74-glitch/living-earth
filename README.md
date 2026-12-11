@@ -235,3 +235,20 @@ Run in a Claude Code cloud container (Linux, Node 22.23.5) on the commits record
 - **Not run here:** `tests/journey.cjs` (this container couldn't download Playwright's Chromium), physical iPhone Safari, audio, real-device performance and Jason's judgment of feel and fun.
 
 **Delivery:** refresh the game screen, or close the old game tab and reopen the updated play link. Keep this reminder with every update.
+
+## Fern, the optional AI friend — 0.6.2 candidate
+
+Branch `claude/living-earth-ai-friend`, from `claude/living-earth-dec5` at `fe3d72c`, December 11, 2026. Not merged or deployed. Graphics, controls, activities, rewards, photos and the save format (schema 5, `living-earth-regions-v5`) are unchanged.
+
+- New `dist/ai-friend.js`: when the game is opened from Jason's own helper program at `http://127.0.0.1` or `http://localhost`, an ✿ button beside Settings opens a chat with Fern, a field-guide friend who answers with the Claude API. Opened any other way, the file makes no request and adds nothing.
+- New `tools/ai-friend/`: the helper (`ai_friend.py`, Python standard library plus the `anthropic` package), `Start Fern.bat`, tests and a README with setup, spending caps and the kid-safety rules. The API key is read from `BACKGROUND_ANTHROPIC_API_KEY` on Jason's PC and never reaches the browser.
+- All `?v=` query strings and the field-guide footer moved to 0.6.2 together.
+
+### Verification for 0.6.2
+
+Run in a Claude Code cloud container (Linux, Node 22.23.5, Python 3.10, 3.13 and 3.14). The Claude API was never called.
+
+- `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs tests/ai-friend.mjs`: 31/31 passed (8 new for Fern, with a stand-in page).
+- `python -m unittest discover -s tools/ai-friend -p "test_*.py"`: 30/30 passed, with a fake API client and the real HTTP server on a free port; one test sends a request through the installed Anthropic SDK to a mock transport.
+- `node tests/scene.mjs`: all PASS.
+- **Not run here:** `tests/journey.cjs` (this container couldn't download Playwright's Chromium), Fern against the live API, physical iPhone Safari, and Jason's judgment of feel and fun.

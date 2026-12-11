@@ -5,6 +5,7 @@ This goes to the new Living Earth local Claude Code chat
 
 > **Current state, December 5, 2026 (read this first).** Sections 2, 3 and 8 below describe November 16 and are out of date.
 > - Newest work branch: `claude/living-earth-dec5` (0.6.1 candidate), built on `claude/le-0.6-desert-ice` (0.6: Desert Wash and Sea Ice Edge, 16 activities, saves on `living-earth-regions-v5`). Neither is merged into `main` or deployed.
+> - December 11: branch `claude/living-earth-ai-friend` (0.6.2 candidate, from `claude/living-earth-dec5`) adds Fern, an optional AI field-guide friend that runs only through a helper on Jason's PC and uses his Claude API credits. See `tools/ai-friend/README.md`. Using it needs Jason's go-ahead (paid service).
 > - Every section that was planned is now built. What's left needs Jason: a physical iPhone Safari playthrough, his judgment of feel and fun, and his go-ahead to merge and publish a private playtest.
 > - Start with `CLAUDE.md` (rules and checks) and the newest entries in `GPT-CLAUDE-LOG.md` (what each side changed and what it needs).
 

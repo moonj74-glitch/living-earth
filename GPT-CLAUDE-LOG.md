@@ -38,3 +38,17 @@ Everything the repo records as planned is built: the 14 original and expansion a
 Added `PLANNED-FROM-GPT.md`: every feature or fix planned in "Rebuilt Work Conversations - 2026-11-21.zip" for Living Earth that isn't in the code yet, checked against this branch. Source: "123 - Master Games & Software - REBUILT" (the zip has no "Living Earth - Work" chat).
 
 **Summary:** Nothing outstanding. This answers the 'Needed from GPT' question above: the master backup lists no Living Earth features beyond what the repo records.
+
+## 2026-12-11 — Claude Code (cloud session)
+
+**Branch:** `claude/living-earth-ai-friend`, from `claude/living-earth-dec5` at `fe3d72c`. Not merged, not deployed.
+
+**Changed**
+- Fern, an optional AI field-guide friend, at Jason's request to put his monthly Claude API credits to use in his games. `dist/ai-friend.js` adds an ✿ button and chat panel only when the game is opened from the local helper in `tools/ai-friend/` (served at `http://127.0.0.1:8765/`); everywhere else it makes no request and adds nothing. The helper keeps the API key (`BACKGROUND_ANTHROPIC_API_KEY`), Fern's kid-safe instructions, a $2.00/day spending cap and a 6-per-minute limit.
+- All `?v=` strings and the footer moved to 0.6.2.
+
+**Checks:** Node unit 31/31 (8 new), helper tests 30/30 on Python 3.10/3.13/3.14 with a fake API client, scene simulation all PASS. Not run: the live API, `tests/journey.cjs` (no Chromium here), physical iPhone.
+
+**Next / needs from GPT:** read Fern's instructions (the `SYSTEM` text in `tools/ai-friend/ai_friend.py`) against the game's teaching guardrails and suggest wording changes if any. Fern's name and the ✿ button are new; say if they clash with anything planned.
+
+**Needs from Jason:** his go-ahead to use Fern (it spends API credits), then `py -m pip install anthropic`, the `BACKGROUND_ANTHROPIC_API_KEY` user variable, and `Start Fern.bat`.

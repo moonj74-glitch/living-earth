@@ -21,11 +21,13 @@ Still needs Jason's own go-ahead: merging into `main`, publishing or deploying a
 - Saves: current key `living-earth-regions-v5` (schema 5). Older keys (`living-earth-tools-v4`, `living-earth-collection-v3`, `living-earth-diorama-v2`, `living-earth-field-notes-v1`) are read for migration and never written. Never test with Jason's real saves.
 - Source files under `dist/` and most tests use Windows CRLF line endings and long dense lines. Edit by exact string match and keep CRLF. `tests/journey.cjs` stays LF.
 - When code changes, bump every `?v=` query string together (in `index.html`, `styles.css` link and every module import) and the version in the field-guide footer in `game.js`.
+- Fern, the optional AI friend (`dist/ai-friend.js`, `tools/ai-friend/`): the game must stay exactly as before unless it is opened from the local helper. Never put an API key, a hosted endpoint or any outside address in `dist/`. Fern's instructions live only in `tools/ai-friend/ai_friend.py`; keep the kid-safety rules and the teaching guardrails in them. The key variable is `BACKGROUND_ANTHROPIC_API_KEY`, never `ANTHROPIC_API_KEY`.
 - `world.js`, `butterfly-viewer.js` and `tests/smoke.cjs` belong to the retired 2D build. Keep them; don't count `smoke.cjs` either way.
 
 ## Checks
 
-- Unit: `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs`
+- Unit: `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs tests/ai-friend.mjs`
+- Fern's helper: `python -m unittest discover -s tools/ai-friend -p "test_*.py"` (never calls the API)
 - Scene simulation: install `@napi-rs/canvas` in a scratch folder, then `CODEX_PRIMARY_RUNTIME_NODE_MODULES=<scratch>/node_modules node tests/scene.mjs`
 - Browser journey: serve `dist/` (`npx http-server dist -p 8123 -c-1`), then `node tests/journey.cjs desktop` and `node tests/journey.cjs iphone` (needs Playwright with Chromium).
 
