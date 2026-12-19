@@ -1,12 +1,16 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.12';
-import {routeTo} from './navigation.js?v=0.12';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.12';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.12';
-import {REGIONS,constrainPosition} from './regions.js?v=0.12';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.12';
-import {biomePlaces} from './biomes.js?v=0.12';
-import {nightskyPlaces} from './nightsky.js?v=0.12';
-import {tidepoolPlaces} from './tidepool.js?v=0.12';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.13';
+import {routeTo} from './navigation.js?v=0.13';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.13';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.13';
+import {REGIONS,constrainPosition} from './regions.js?v=0.13';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.13';
+import {biomePlaces} from './biomes.js?v=0.13';
+import {nightskyPlaces} from './nightsky.js?v=0.13';
+import {tidepoolPlaces} from './tidepool.js?v=0.13';
+import {pollinatorPlaces} from './pollinator.js?v=0.13';
+import {freshwaterPlaces} from './freshwater.js?v=0.13';
+import {nightshiftPlaces} from './nightshift.js?v=0.13';
+import {sonoranPlaces} from './sonoran.js?v=0.13';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -16,7 +20,7 @@ export const places=[
  {id:'pond',name:'Frog Pond',number:'05',pos:[10,-1],title:'A healthier\nlittle pond.',description:'Compare the water.\nHelp protect the shoreline.'},
  {id:'fungi',name:'Fungal Grove',number:'06',pos:[0,-14],title:'Little worlds\nunder our feet.',description:'A fallen log has\na story of its own.'},
  {id:'museum',name:'Nature Museum',number:'07',pos:[12,-13],title:'The past\nleaves ripples.',description:'Walk through a Gulf\necosystem’s changing story.'},
- ...extraPlaces,...fieldPlaces,...biomePlaces,...nightskyPlaces,...tidepoolPlaces
+ ...extraPlaces,...fieldPlaces,...biomePlaces,...nightskyPlaces,...tidepoolPlaces,...pollinatorPlaces,...freshwaterPlaces,...nightshiftPlaces,...sonoranPlaces
 ];
 const dollTypes=Object.fromEntries(Object.entries(CATALOG).map(([id,c])=>[id,c.type]));
 const dollNames=Object.fromEntries(Object.entries(CATALOG).map(([id,c])=>[id,c.name]));

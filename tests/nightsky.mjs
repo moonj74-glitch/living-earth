@@ -11,11 +11,11 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {fresh,validateSave,writeProgress,SAVE_KEY,V4_KEY,LEGACY_KEY,OLD_IDS,IDS,ACTION_IDS,SPECIES} from '../dist/progress.js';
-import {CATALOG} from '../dist/collection.js?v=0.12';
-// Import regions.js with the same ?v=0.12 query the app modules use: node keys module
+import {CATALOG} from '../dist/collection.js?v=0.13';
+// Import regions.js with the same ?v=0.13 query the app modules use: node keys module
 // instances by full URL, so the bare specifier would be a separate instance and our
 // registration would not reach navigation.js/progress.js.
-import {REGIONS,validPoint,walkableIn,constrainPosition} from '../dist/regions.js?v=0.12';
+import {REGIONS,validPoint,walkableIn,constrainPosition} from '../dist/regions.js?v=0.13';
 import {routeTo} from '../dist/navigation.js';
 
 const require=createRequire(import.meta.url);

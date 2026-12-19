@@ -6,7 +6,7 @@
 // screenshot or network is involved.
 //
 // Wiring-agnostic by design: every check passes BOTH before and after the parent applies the
-// documented registration edits (and before/after the ?v=0.12 -> ?v=0.12 cache-query bump):
+// documented registration edits (and before/after the ?v=0.13 -> ?v=0.13 cache-query bump):
 //  - the region is registered into the exact regions.js module instance navigation.js uses
 //    (its import specifier is read from dist/navigation.js, so a query-version bump cannot
 //    split the instances), and pre-wired data is asserted equal instead of re-registered;

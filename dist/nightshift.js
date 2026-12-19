@@ -13,7 +13,7 @@
 // Chain order across section N: ice -> nightsky -> tidepool -> pollinator -> freshwater ->
 // nightshift -> sonoran. This module gates on freshwater (see CHAIN below and `requires`
 // in the catalog entry).
-import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.12';
+import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.13';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).
