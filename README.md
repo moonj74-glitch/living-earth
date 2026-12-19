@@ -289,3 +289,14 @@ Two new map sections on branch `claude/le-0.6-desert-ice`, following the desert/
 Save schema, keys and activity IDs are unchanged; old saves load without migration (subset-checked validation, proven by `tests/nightsky.mjs` and `tests/tidepool.mjs`).
 
 **Verification (habitat commit `eee4872`; review follow-up `9c5160b`, parent re-checked 2026-12-19 non-browser):** unit tests 36/36; scene simulation 28 PASS including the full Tide Pool physical route. Commit `eee4872` records the desktop browser journey complete (rc=0) with the 18-activity finale; it was not re-run in the non-browser review batch, which fixed a stale hardcoded activity count in `tests/journal.cjs` (16 → dynamic `IDS.length`) without re-running it (browser hold). Still untested: physical iPhone Safari, audio, real-device performance, and Jason's review of the DRAFT wording.
+
+## Section N defect fix — 0.12 (local)
+
+Two defects found by GPT's browser review of Night Sky Hill, both fixed without touching any held player-facing wording:
+
+- **Region detail titles were lost.** `game.js` merged the Night Sky and Tide Pool detail exports with a flat `Object.assign`, so their `{title,description,actions,prompts}` fields landed at the root of `details` instead of `details.nightsky` / `details.tidepool`, and Tide Pool overwrote Night Sky's fields. The merge is now keyed: `Object.assign(details,expansionDetails,fieldDetails,biomeDetails,{nightsky:nightskyDetails,tidepool:tidepoolDetails})`. New `tests/details.mjs` evaluates the real merge snippet with the real exports and fails if either region's title is missing.
+- **Stale-save overwrite guard.** `progress.js` `writeProgress`/`importProgress` now accept an `expectedRaw` and throw `error.code='save-conflict'` when the stored bytes have changed since the tab loaded, preserving current bytes and backups. `game.js` tracks the loaded revision, saves with `{expectedRaw:revision}`, shows a DRAFT-marked conflict notice, and the cross-tab `storage` listener routes through the same conflict path instead of silently reloading. `tests/progress.mjs` covers the revision round-trip and stale write/import refusal.
+
+Every `?v=` moved to `0.12` together (46 occurrences across `dist/` and `tests/`). Save schema, keys and activity IDs are unchanged.
+
+**Verification (0.12, non-browser):** `node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs tests/nightsky.mjs tests/tidepool.mjs tests/details.mjs` → 40/40 pass; scene simulation 28 PASS including the full Tide Pool route. Pre-fix proof: the new tests failed 4/12 before the fix (missing keyed details, missing revision, stale-write acceptance). Browser `journey.cjs`/`journal.cjs` re-run status is recorded in HANDOFF.md.

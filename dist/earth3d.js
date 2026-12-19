@@ -1,12 +1,12 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.11';
-import {routeTo} from './navigation.js?v=0.11';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.11';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.11';
-import {REGIONS,constrainPosition} from './regions.js?v=0.11';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.11';
-import {biomePlaces} from './biomes.js?v=0.11';
-import {nightskyPlaces} from './nightsky.js?v=0.11';
-import {tidepoolPlaces} from './tidepool.js?v=0.11';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.12';
+import {routeTo} from './navigation.js?v=0.12';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.12';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.12';
+import {REGIONS,constrainPosition} from './regions.js?v=0.12';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.12';
+import {biomePlaces} from './biomes.js?v=0.12';
+import {nightskyPlaces} from './nightsky.js?v=0.12';
+import {tidepoolPlaces} from './tidepool.js?v=0.12';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},

@@ -1,9 +1,9 @@
-import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.11';
-import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.11';
-import {buildBiomes} from './biomes.js?v=0.11';
-import {buildReturns} from './returns.js?v=0.11';
-import {buildNightSky} from './nightsky.js?v=0.11';
-import {buildTidePool} from './tidepool.js?v=0.11';
+import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.12';
+import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.12';
+import {buildBiomes} from './biomes.js?v=0.12';
+import {buildReturns} from './returns.js?v=0.12';
+import {buildNightSky} from './nightsky.js?v=0.12';
+import {buildTidePool} from './tidepool.js?v=0.12';
 const T=window.THREE;
 export const fieldPlaces=[
  {id:'garden',name:'Garden Workshop',number:'14',pos:[-7,15],region:'park',title:'Fetch. Dig.\nGrow something.',description:'A shovel, a wheelbarrow,\nand a little patient care.'},

@@ -1,18 +1,18 @@
-import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.11';
+import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.12';
 import {species,historySource} from './data.js';
-import {SAVE_KEY,LEGACY_KEY,IDS,ACTION_IDS,fresh,readProgress,writeProgress,importProgress} from './progress.js?v=0.11';
-import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.11';
-import {expansionDetails} from './expansion.js?v=0.11';
-import {fieldDetails} from './workshop.js?v=0.11';
-import {biomeDetails} from './biomes.js?v=0.11';
-import {nightskyDetails} from './nightsky.js?v=0.11';
-import {tidepoolDetails} from './tidepool.js?v=0.11';
-import {REGIONS} from './regions.js?v=0.11';
-import {RETURN_NOTES} from './returns.js?v=0.11';
-import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.11';
+import {SAVE_KEY,LEGACY_KEY,IDS,ACTION_IDS,fresh,readProgress,writeProgress,importProgress} from './progress.js?v=0.12';
+import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.12';
+import {expansionDetails} from './expansion.js?v=0.12';
+import {fieldDetails} from './workshop.js?v=0.12';
+import {biomeDetails} from './biomes.js?v=0.12';
+import {nightskyDetails} from './nightsky.js?v=0.12';
+import {tidepoolDetails} from './tidepool.js?v=0.12';
+import {REGIONS} from './regions.js?v=0.12';
+import {RETURN_NOTES} from './returns.js?v=0.12';
+import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.12';
 const $=id=>document.getElementById(id);
 let storage;try{storage=window.localStorage;}catch{}
-const loaded=readProgress(storage);let state=loaded.state,blocked=loaded.blocked,world,selected=null,place=places[0],toastTimer,rewardTimer,panelFocus=null,audio;
+const loaded=readProgress(storage);let state=loaded.state,blocked=loaded.blocked,revision=loaded.revision,world,selected=null,place=places[0],toastTimer,rewardTimer,panelFocus=null,audio;
 const done=id=>state.completed.includes(id),steps=id=>state.tasks[id]||[],collected=id=>state.dolls.includes(id);
 const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const toSpecies=Object.fromEntries(Object.entries(CATALOG).filter(([,c])=>c.species).map(([id,c])=>[id,c.species]));
@@ -24,10 +24,17 @@ const details={
  fungi:{title:'Wake a world inside the log',description:'Examine dry wood, add water, and observe the fungi.',actions:{dry:'The wood is dry. Try the watering can.','water':'Moist wood supports growth in this simplified model.','observe':'Fungi help recycle nutrients. Different fungi need different conditions.'}},
  museum:{title:'Walk through a changing Gulf',description:'Visit the living Gulf, the 2010 spill, and restoration.',actions:{before:'The Gulf supports wildlife, coastal habitats, and communities.',spill:'On April 20, 2010, the Deepwater Horizon explosion began a massive oil spill.',restore:'Restoration and monitoring continue long after an emergency.'}}
 };
-Object.assign(details,expansionDetails,fieldDetails,biomeDetails,nightskyDetails,tidepoolDetails);
+Object.assign(details,expansionDetails,fieldDetails,biomeDetails,{nightsky:nightskyDetails,tidepool:tidepoolDetails});
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),4300);}
 function sound(reward=false){if(!state.settings.sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime;for(const [i,f] of (reward?[523.25,659.25,783.99]:[659.25]).entries()){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(audio.destination);const at=t+i*.085;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.035,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.48);o.start(at);o.stop(at+.5);}}catch{}}
-let saveWarned=false;function save(){try{writeProgress(storage,state,{blocked});saveWarned=false;$('saveStatus').textContent='Saved locally';return true;}catch(e){$('saveStatus').textContent='Progress needs a backup';if(!saveWarned){saveWarned=true;toast(e.message||'Save unavailable. Export your collection in Settings.');}return false;}}
+// DRAFT WORDING — awaiting Jason's review (save-conflict recovery message).
+let saveWarned=false;
+function saveConflict(){blocked=true;$('saveStatus').textContent='Another tab changed progress';toast('Another tab changed this collection. Export this session or reload to continue from the saved collection.');}
+function save(){
+ if(blocked)return false;
+ try{const saved=writeProgress(storage,state,{expectedRaw:revision});revision=JSON.stringify(saved);saveWarned=false;$('saveStatus').textContent='Saved locally';return true;}
+ catch(e){if(e.code==='save-conflict')saveConflict();else{$('saveStatus').textContent='Progress needs a backup';if(!saveWarned){saveWarned=true;toast(e.message||'Save unavailable. Export your collection in Settings.');}}return false;}
+}
 function update(){
  $('dollCount').textContent=state.dolls.length+'/'+IDS.length;$('cardCount').textContent=state.dolls.length;$('mapChoices').innerHTML=`<button type="button" id="journalChoice" class="journal-choice">Find my next discovery<small>Field journal · ${state.completed.length} of ${IDS.length} places helped</small></button>`+places.map(p=>`<button type="button" data-place="${p.id}">${escape(p.name)}<small>${REGIONS[p.region||'park'].name} · ${p.id==='commons'?'Your cottage & the park':collected(p.id)?'Collectible found':done(p.id)?'A collectible is waiting':'A little help makes a difference'}</small></button>`).join('');
  $('mapChoices').querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{closeMap();travel(b.dataset.place);});$('journalChoice').onclick=showJournal;
@@ -108,10 +115,10 @@ function showCard(id){const c=CATALOG[id];if(!c||!collected(id))return;const loc
 $('cardsButton').onclick=showCards;
 $('journalButton').onclick=showGuide;
 function showSettings(){openPanel('MAKE YOURSELF AT HOME','Settings & backups',`${blocked?'<div class="notice">Existing progress could not be safely loaded, or another tab changed it. It has been kept in place. You can export this session or restore a valid backup.</div>':''}<label class="settings-row">Soft interaction sounds<input type="checkbox" id="soundSetting" ${state.settings.sound?'checked':''}></label><label class="settings-row">Reduce motion<input type="checkbox" id="motionSetting" ${state.settings.reducedMotion?'checked':''}></label><h3>Keep your collection</h3><p>Progress saves in this browser. Export a backup to carry your collection, shelf arrangement, tools, wheelbarrow, and habitat progress with you.</p><div class="backup-actions"><button id="exportSave" class="primary">Export backup</button><button id="chooseImport" class="secondary">Restore backup</button><input id="importSave" type="file" accept="application/json,.json" hidden></div><p id="importMessage" role="status"></p><h3>Playing</h3><p>Use WASD or arrow keys to walk. Tap the ground to walk there. Approach a creature or object and press E, or tap its label. On touch screens, use the thumbstick.</p><p>Borrow tools at the garden shed. Choose a tool from your toolbelt; select it again to put it away. Walk to push a wheelbarrow, then use Park to let go. Follow the Wetlands arch near the museum, the Desert Wash arch west of the meadow, or the Sea Ice Edge arch east of the pond to enter another map section. Borrow binoculars at the desert ranger station to watch wildlife from a distance.</p><p>There is no time limit. Photos and reading are optional. Collect your little thank-you after helping each habitat, then arrange your dolls in the cottage. Come back later to the Garden Workshop, Wetlands, Desert Wash and Sea Ice Edge to see what your help changed.</p><p class="photo-credit">Living Earth · Little Wonders · 3D playtest 0.9<br>Original 3D illustrations. Real photograph credits appear in the field guide. Three.js is used under its MIT license.</p>`);
- $('soundSetting').onchange=e=>{state.settings.sound=e.target.checked;save();};$('motionSetting').onchange=e=>{state.settings.reducedMotion=e.target.checked;save();};$('exportSave').onclick=()=>{const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='Living-Earth-Collection.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Your collection backup is ready.');};$('chooseImport').onclick=()=>$('importSave').click();$('importSave').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100000)throw Error('Choose a Living Earth backup smaller than 100 KB.');const next=importProgress(storage,await file.text());state=next;blocked=false;selected=null;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent='Saved locally';$('importMessage').textContent='Your collection and shelf arrangement have been restored.';toast('Welcome back, little wonders.');}catch(err){$('importMessage').textContent=err.message||'This backup could not be read. Your collection is unchanged.';}e.target.value='';};}
+ $('soundSetting').onchange=e=>{state.settings.sound=e.target.checked;save();};$('motionSetting').onchange=e=>{state.settings.reducedMotion=e.target.checked;save();};$('exportSave').onclick=()=>{const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='Living-Earth-Collection.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Your collection backup is ready.');};$('chooseImport').onclick=()=>$('importSave').click();$('importSave').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100000)throw Error('Choose a Living Earth backup smaller than 100 KB.');const expected=storage.getItem(SAVE_KEY);const next=importProgress(storage,await file.text(),expected);state=next;revision=JSON.stringify(next);blocked=false;saveWarned=false;selected=null;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent='Saved locally';$('importMessage').textContent='Your collection and shelf arrangement have been restored.';toast('Welcome back, little wonders.');}catch(err){$('importMessage').textContent=err.message||'This backup could not be read. Your collection is unchanged.';}e.target.value='';};}
 $('settingsButton').onclick=showSettings;$('recoveryBackups').onclick=showSettings;
 document.querySelector('.wordmark').onclick=e=>{e.preventDefault();if(world.workshop.busy){toast('Finish this action first.');return;}if(world.inside)leaveCottage();world.focus('commons');};
-window.addEventListener('storage',e=>{if(e.key===SAVE_KEY&&e.newValue!==JSON.stringify(state)){blocked=true;$('saveStatus').textContent='Another tab changed progress';toast('Another tab changed this collection. Export this session before restoring a backup.');}});
+window.addEventListener('storage',e=>{if((e.key===SAVE_KEY||e.key===null)&&e.newValue!==revision&&!blocked)saveConflict();});
 window.addEventListener('pagehide',()=>{if(world&&!blocked)save();});
 try{
  world=new EarthWorld($('world'),{state:()=>state,done,steps,collected,selected:()=>selected,action,collect,borrowTool,checkpoint:()=>{save();updateToolbelt();},message:toast,enterCottage,placeDoll,water:n=>{if(n===1){action('fungi','water');toast('Moist wood: little mushrooms begin to grow.');}else if(n===2)toast('Waterlogged wood changes the conditions. Use the can again to drain it.');else toast('The excess water has drained. Add a little water again.');updateObjective();},observe:p=>updateObjective(p),nearest,place:p=>{place=p;$('placeNumber').textContent=(REGIONS[p.region||'park'].name===p.name?p.name:REGIONS[p.region||'park'].name+' · '+p.name).toUpperCase();$('placeTitle').textContent=p.title;$('placeDescription').textContent=p.description;updateObjective();}});

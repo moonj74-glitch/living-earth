@@ -1,6 +1,6 @@
-import {IDS,SHELVES,SLOTS_PER_WALL,CATALOG,unlockedShelves,canPlace} from './collection.js?v=0.11';
-import {validPoint,REGIONS} from './regions.js?v=0.11';
-import {TOOL_NAMES} from './tools.js?v=0.11';
+import {IDS,SHELVES,SLOTS_PER_WALL,CATALOG,unlockedShelves,canPlace} from './collection.js?v=0.12';
+import {validPoint,REGIONS} from './regions.js?v=0.12';
+import {TOOL_NAMES} from './tools.js?v=0.12';
 export {IDS};
 export const SAVE_KEY='living-earth-regions-v5';
 export const V4_KEY='living-earth-tools-v4';
@@ -33,6 +33,10 @@ export function validateSave(raw){
  if(raw.version>=4){s.tools=uniqueList(raw.tools,raw.version===4?['shovel','wateringcan']:Object.keys(TOOL_NAMES),'tools');if(raw.equipped!==null&&!s.tools.includes(raw.equipped))throw Error('The equipped tool is not owned.');s.equipped=raw.equipped;const p=raw.position,regions=raw.version===4?['park','wetland']:Object.keys(REGIONS);if(!p||!regions.includes(p.region)||!validPoint(p.region,p.x,p.z))throw Error('Invalid saved region or position.');s.position={region:p.region,x:p.x,z:p.z};const b=raw.barrow;if(!b||!regions.includes(b.region)||!validPoint(b.region,b.x,b.z,3)||!['empty','compost'].includes(b.load)||typeof b.attached!=='boolean'||b.attached&&(b.region!==p.region||s.equipped!==null))throw Error('Invalid wheelbarrow state.');s.barrow={region:b.region,x:b.x,z:b.z,load:b.load,attached:b.attached};}
  return s;
 }
-export function readProgress(storage){try{const raw=storage.getItem(SAVE_KEY);if(raw!==null)return {state:validateSave(JSON.parse(raw)),blocked:false,migrated:false};for(const key of [V4_KEY,LAST_KEY,PRIOR_KEY,LEGACY_KEY]){const old=storage.getItem(key);if(old!==null)return {state:validateSave(JSON.parse(old)),blocked:false,migrated:true};}return {state:fresh(),blocked:false,migrated:false};}catch{return {state:fresh(),blocked:true,migrated:false};}}
-export function writeProgress(storage,state,{blocked=false,backup=false}={}){if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');const next=validateSave(state),text=JSON.stringify(next);if(backup){const old=storage.getItem(SAVE_KEY);if(old!==null)storage.setItem(SAVE_KEY+'-previous',old);}storage.setItem(SAVE_KEY,text);return next;}
-export function importProgress(storage,text){if(typeof text!=='string'||text.length>100000)throw Error('Choose a Living Earth JSON backup smaller than 100 KB.');const candidate=validateSave(JSON.parse(text));writeProgress(storage,candidate,{backup:true});return candidate;}
+export function readProgress(storage){try{const raw=storage.getItem(SAVE_KEY);if(raw!==null)return {state:validateSave(JSON.parse(raw)),blocked:false,migrated:false,revision:raw};for(const key of [V4_KEY,LAST_KEY,PRIOR_KEY,LEGACY_KEY]){const old=storage.getItem(key);if(old!==null)return {state:validateSave(JSON.parse(old)),blocked:false,migrated:true,revision:null};}return {state:fresh(),blocked:false,migrated:false,revision:null};}catch{return {state:fresh(),blocked:true,migrated:false,revision:null};}}
+export function writeProgress(storage,state,{blocked=false,backup=false,expectedRaw}={}){if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');const next=validateSave(state),text=JSON.stringify(next);
+ const old=backup||expectedRaw!==undefined?storage.getItem(SAVE_KEY):null;
+ if(expectedRaw!==undefined&&old!==expectedRaw){const error=Error('Another tab changed this collection. Reload or export this session before trying again.');error.code='save-conflict';throw error;}
+ if(backup&&old!==null)storage.setItem(SAVE_KEY+'-previous',old);
+ storage.setItem(SAVE_KEY,text);return next;}
+export function importProgress(storage,text,expectedRaw){if(typeof text!=='string'||text.length>100000)throw Error('Choose a Living Earth JSON backup smaller than 100 KB.');const candidate=validateSave(JSON.parse(text));writeProgress(storage,candidate,{backup:true,expectedRaw});return candidate;}

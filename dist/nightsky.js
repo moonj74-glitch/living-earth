@@ -8,7 +8,7 @@
 // (tests/nightsky.mjs does this exactly like tests/scene.mjs). No photo assets are
 // added or referenced: all art is code-drawn, and the collectible card carries no
 // species photo (same no-photo pattern as the desert/ice cards).
-import {ball,box,cylinder,stick,material,flower,tree} from './creatures.js?v=0.11';
+import {ball,box,cylinder,stick,material,flower,tree} from './creatures.js?v=0.12';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).

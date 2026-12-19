@@ -10,5 +10,19 @@ test('failed writes and failed restores preserve the stored save',()=>{const s=n
 test('unreadable existing saves are protected from automatic overwrite',()=>{const s=new Storage();s.setItem(SAVE_KEY,'{broken');const loaded=readProgress(s);assert.equal(loaded.blocked,true);assert.throws(()=>writeProgress(s,loaded.state,{blocked:loaded.blocked}));assert.equal(s.getItem(SAVE_KEY),'{broken');});
 test('a successful restore keeps a prior snapshot and repeated restore is stable',()=>{const s=new Storage(),v=fresh();writeProgress(s,v);const old=s.getItem(SAVE_KEY);v.completed=['care'];v.dolls=['care'];v.discovered=['dog'];importProgress(s,JSON.stringify(v));assert.equal(s.getItem(SAVE_KEY+'-previous'),old);importProgress(s,JSON.stringify(v));assert.deepEqual(readProgress(s).state,v);});
 
+test('readProgress exposes the exact revision used for stale-write protection',()=>{
+ const s=new Storage(),v=fresh();writeProgress(s,v);const raw=s.getItem(SAVE_KEY);const loaded=readProgress(s);assert.equal(loaded.revision,raw);
+ const legacy=new Storage();legacy.setItem(LEGACY_KEY,JSON.stringify({version:1,completed:OLD_IDS}));assert.equal(readProgress(legacy).revision,null);
+});
+
+test('stale expectedRaw writes and imports fail closed without replacing current bytes or backup',()=>{
+ const s=new Storage(),v=fresh();writeProgress(s,v);const current=s.getItem(SAVE_KEY);
+ const other=fresh();other.completed=['care'];other.dolls=['care'];other.discovered=['dog'];const otherRaw=JSON.stringify(other);
+ assert.throws(()=>writeProgress(s,other,{expectedRaw:otherRaw}),e=>e.code==='save-conflict');assert.equal(s.getItem(SAVE_KEY),current);
+ writeProgress(s,v,{backup:true});const backup=s.getItem(SAVE_KEY+'-previous');
+ assert.throws(()=>importProgress(s,JSON.stringify(other),otherRaw),e=>e.code==='save-conflict');assert.equal(s.getItem(SAVE_KEY),current);assert.equal(s.getItem(SAVE_KEY+'-previous'),backup);
+ const next=importProgress(s,JSON.stringify(other),current);assert.deepEqual(next,other);assert.equal(s.getItem(SAVE_KEY+'-previous'),current);
+});
+
 // Existing shelf positions must survive the 0.3.1 -> 0.4 expansion exactly.
 test('v2 migration keeps every original shelf, pocket doll, partial task and rotation',()=>{const storage=new Storage(),old={version:2,completed:['meadow','forest','care'],discovered:['monarch','oak','dog'],dolls:['meadow','forest','care'],placements:Array(18).fill(null),rotations:{meadow:1.2},tasks:{pond:['sample-1']},settings:{sound:false,reducedMotion:true}};old.placements[17]='meadow';old.placements[2]='forest';storage.setItem(PRIOR_KEY,JSON.stringify(old));const loaded=readProgress(storage);assert.equal(loaded.migrated,true);assert.equal(loaded.state.version,5);assert.equal(loaded.state.placements.length,126);assert.deepEqual(loaded.state.placements.slice(0,18),old.placements);assert.equal(loaded.state.placements.indexOf('care'),-1);assert.deepEqual(loaded.state.tasks,old.tasks);assert.deepEqual(loaded.state.rotations,old.rotations);writeProgress(storage,loaded.state);assert.equal(storage.getItem(PRIOR_KEY),JSON.stringify(old));assert.deepEqual(readProgress(storage).state,loaded.state);});
