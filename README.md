@@ -278,3 +278,14 @@ GPT named this as the next planned feature in LE SETUPv21. It was not built befo
 **Verification (December 5, 2026):** unit tests 24/24; scene simulation 26/26; new focused browser check `tests/journal.cjs` 6/6 on desktop and 6/6 in iPhone 13 emulation (synthetic save, no page errors, saved progress unchanged). By request, the full journey campaign was not repeated for 0.9. It last passed on 0.8.1 (desktop 52/52, iPhone 54/54).
 
     node tests/journal.cjs desktop      (or: iphone)
+
+## Section N habitats — 0.10 and 0.11 (local)
+
+Two new map sections on branch `claude/le-0.6-desert-ice`, following the desert/ice pattern. All player-facing wording is **DRAFT pending Jason's review**, and both new cards carry `source:null` until a citable source is verified. No new photographs: all art is code-drawn and both dolls reuse existing meshes (monarch, otter), so `PHOTO-CREDITS.md` is unchanged.
+
+- **0.10 Night Sky Hill** (commit `a6a7232`, 17th activity): a Home Park arch leads to a dark-sky hill — dim the pathway lamp, watch night moths, listen for the silent owl, find two constellation markers, record findings at the sky log. Reward: Moon moth doll. Chains after Sea Ice Edge.
+- **0.11 Tide Pool** (commit `eee4872`, 18th activity): a Home Park arch leads to an intertidal pool — read the tide chart, watch anemones, count sea stars, watch a shore crab, compare pool water with a runoff channel (River Recovery tie-in), and return an overturned rock to its marked spot. Reward: Tide pool otter doll. Chains after Night Sky Hill. Every `?v=` moved to `0.11` together.
+
+Save schema, keys and activity IDs are unchanged; old saves load without migration (subset-checked validation, proven by `tests/nightsky.mjs` and `tests/tidepool.mjs`).
+
+**Verification (on `eee4872`, re-checked 2026-12-19 non-browser):** unit tests 36/36; scene simulation 28 PASS including the full Tide Pool physical route. Commit `eee4872` records the desktop browser journey complete (rc=0) with the 18-activity finale; it was not re-run in the non-browser review batch, which fixed a stale hardcoded activity count in `tests/journal.cjs` (16 → dynamic `IDS.length`) without re-running it (browser hold). Still untested: physical iPhone Safari, audio, real-device performance, and Jason's review of the DRAFT wording.

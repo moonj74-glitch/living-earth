@@ -24,10 +24,10 @@ const step=msg=>console.log('PASS: '+msg);
  await page.goto(new URL('vendor/THREE-LICENSE.txt',url).href);await page.evaluate(([k,v])=>{localStorage.clear();localStorage.setItem(k,v);},[KEY,JSON.stringify(seed)]);
  await page.goto(url);await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
  const before=await keep();
- const openJournal=async()=>{await tap(page.locator('#mapToggle'));const j=page.locator('#journalChoice');await j.waitFor({state:'visible'});assert.match(await j.textContent(),/2 of 16 places helped/);await tap(j);await page.locator('#panelTitle').filter({hasText:'Find my next discovery'}).waitFor({timeout:20000});};
+ const openJournal=async()=>{await tap(page.locator('#mapToggle'));const j=page.locator('#journalChoice');await j.waitFor({state:'visible'});assert.match(await j.textContent(),new RegExp('2 of '+IDS.length+' places helped'));await tap(j);await page.locator('#panelTitle').filter({hasText:'Find my next discovery'}).waitFor({timeout:20000});};
  const entry=id=>page.locator(`#panelBody [data-journal="${id}"]`);
 
- // 1. The journal groups all 16 activities by state, each with its existing hint title.
+ // 1. The journal groups every activity by state, each with its existing hint title.
  await openJournal();
  const groups=await page.evaluate(()=>[...document.querySelectorAll('#panelBody h3')].map(h=>[h.textContent,[...h.nextElementSibling.querySelectorAll('[data-journal]')].map(b=>b.dataset.journal)]));
  const byName=Object.fromEntries(groups);
@@ -35,7 +35,7 @@ const step=msg=>console.log('PASS: '+msg);
  assert.deepEqual(byName['In progress'].sort(),['desert','meadow']);assert.deepEqual(byName['Thank-yous waiting'],['wetland']);assert.deepEqual(byName['Places you’ve helped'],['garden']);
  assert.deepEqual(groups.flatMap(g=>g[1]).sort(),[...IDS].sort(),'every activity listed exactly once');
  assert.match(await entry('wetland').textContent(),/Pick up your little wonder/);
- step('journal lists all 16 activities once, grouped as in progress / not started / thank-you waiting / helped');
+ step('journal lists all '+IDS.length+' activities once, grouped as in progress / not started / thank-you waiting / helped');
 
  // 2. A destination shows its region and hint; Back to journal returns; a helped habitat mentions its return visit.
  await tap(entry('garden'));await page.locator('#journalBack').waitFor({state:'visible'});
