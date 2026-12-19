@@ -58,7 +58,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Borrow the watering can','8/9');
  await label('Water the planting beds','✓');
  await label('Collect Garden crew doll');
- assert.equal(await text('dollCount'),'1/17');
+ assert.equal(await text('dollCount'),'1/18');
  await explore('museum');await snap('museum');
  await label('Follow the boardwalk to Wetlands');
  await arrive(/WETLAND/);
@@ -72,7 +72,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Plant reeds in plot 2','7/8');
  await label('Compare water leaving the planted edge','✓');
  await label('Collect Wetland guardian frog');
- assert.equal(await text('dollCount'),'2/17');
+ assert.equal(await text('dollCount'),'2/18');
  assert.match(await text('objectiveDetail'),/Home Park sign|Explore the world/,'wetland finish names the way home');
  await snap('wetland-done');
  if(mode==='iphone'){const o=await page.locator('#objective').boundingBox(),t=await page.locator('#toolbelt').boundingBox();assert.ok(t.y>=o.y+o.height,'toolbelt does not cover the objective on a phone');step('phone toolbelt sits below the objective');}
@@ -96,7 +96,7 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Place model rock 2 in the tray','8/9');
  await label('Pour again and compare the runoff','✓');
  await label('Collect Saguaro sprout doll');
- assert.equal(await text('dollCount'),'3/17');await snap('desert-done');
+ assert.equal(await text('dollCount'),'3/18');await snap('desert-done');
  await label('Return to Home Park');await arrive(/HOME PARK/);
  await explore('river');
  await label('Follow the flags to the Sea Ice Edge');
@@ -111,41 +111,41 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  await label('Watch the polar bear from the viewing hut','7/8');
  await label('Record findings in the field notebook','✓');
  await label('Collect Polar bear doll');
- assert.equal(await text('dollCount'),'4/17');await snap('ice-done');
+ assert.equal(await text('dollCount'),'4/18');await snap('ice-done');
  if(mode==='iphone'){const o=await page.locator('#objective').boundingBox(),t=await page.locator('#toolbelt').boundingBox();assert.ok(t.y>=o.y+o.height,'four-tool toolbelt still sits below the objective');step('phone toolbelt with four tools sits below the objective');}
  await explore('commons');assert.match(await text('placeNumber'),/HOME PARK/);step('returned to Home Park with all four rewards');
  const saved=await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5'));
  await page.reload();await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
  const s=JSON.parse(await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));
- assert.deepEqual([...s.dolls].sort(),['desert','garden','ice','wetland']);assert.equal(await text('dollCount'),'4/17');assert.equal(s.position.region,'park');
+ assert.deepEqual([...s.dolls].sort(),['desert','garden','ice','wetland']);assert.equal(await text('dollCount'),'4/18');assert.equal(s.position.region,'park');
  assert.deepEqual(s.completed.sort(),['desert','garden','ice','wetland']);assert.deepEqual([...s.tools].sort(),['binoculars','icedrill','shovel','wateringcan']);assert.ok(saved);
  await snap('reloaded');step('reload keeps all four rewards, four tools and Home Park position');
  // Real export, then restore into a fresh browser profile and restart it.
  await tap(page.locator('#settingsButton'));const [download]=await Promise.all([page.waitForEvent('download'),tap(page.locator('#exportSave'))]);const file=await download.path();const exported=JSON.parse(fs.readFileSync(file,'utf8'));assert.deepEqual([...exported.dolls].sort(),['desert','garden','ice','wetland']);
- const fresh=await browser.newContext(mode==='iphone'?{...devices['iPhone 13'],deviceScaleFactor:1}:{viewport:{width:1024,height:640}});const p2=await fresh.newPage();p2.on('pageerror',e=>errors.push(e.message));await p2.goto(url);await p2.locator('#loading').waitFor({state:'hidden',timeout:30000});assert.equal(await p2.locator('#dollCount').textContent(),'0/17');
- await p2.locator('#settingsButton').click();await p2.locator('#importSave').setInputFiles(file);await p2.locator('#importMessage').filter({hasText:'restored'}).waitFor({timeout:20000});assert.equal(await p2.locator('#dollCount').textContent(),'4/17');
- await p2.reload();await p2.locator('#loading').waitFor({state:'hidden',timeout:30000});const r=JSON.parse(await p2.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));assert.deepEqual(r,exported);assert.equal(await p2.locator('#dollCount').textContent(),'4/17');
+ const fresh=await browser.newContext(mode==='iphone'?{...devices['iPhone 13'],deviceScaleFactor:1}:{viewport:{width:1024,height:640}});const p2=await fresh.newPage();p2.on('pageerror',e=>errors.push(e.message));await p2.goto(url);await p2.locator('#loading').waitFor({state:'hidden',timeout:30000});assert.equal(await p2.locator('#dollCount').textContent(),'0/18');
+ await p2.locator('#settingsButton').click();await p2.locator('#importSave').setInputFiles(file);await p2.locator('#importMessage').filter({hasText:'restored'}).waitFor({timeout:20000});assert.equal(await p2.locator('#dollCount').textContent(),'4/18');
+ await p2.reload();await p2.locator('#loading').waitFor({state:'hidden',timeout:30000});const r=JSON.parse(await p2.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));assert.deepEqual(r,exported);assert.equal(await p2.locator('#dollCount').textContent(),'4/18');
  step('export -> fresh-profile restore -> restart keeps the identical save');
- // 0.8 finale (LE SETUPv19): synthetic save with 16 activities complete and one ice step left; finish it through the UI.
+ // 0.8 finale (LE SETUPv19): synthetic save with 17 activities complete and one ice step left; finish it through the UI.
  {const {fresh,ACTION_IDS,validateSave}=await import(require('url').pathToFileURL(path.join(__dirname,'../dist/progress.js')).href);
   const seed=fresh();seed.tools=['shovel','wateringcan','binoculars','icedrill'];seed.position={region:'ice',x:-1,z:1};
   for(const [z,ids] of Object.entries(ACTION_IDS)){seed.tasks[z]=z==='ice'?ids.filter(x=>x!=='log-findings'):[...ids];if(z!=='ice')seed.completed.push(z);}
   validateSave(structuredClone(seed));
   await page.goto(new URL('vendor/THREE-LICENSE.txt',url).href);await page.evaluate(v=>{localStorage.clear();localStorage.setItem('living-earth-regions-v5',v);},JSON.stringify(seed));
   await page.goto(url);await page.locator('#loading').waitFor({state:'hidden',timeout:30000});
-  await tap(page.locator('#collectionButton'));await page.locator('#leaveCottage').waitFor({state:'visible'});assert.equal(await page.locator('#celebrate').isHidden(),true,'16 complete: no celebration');
-  await tap(page.locator('#leaveCottage'));step('16 of 17 complete: no celebration in the cottage');
+  await tap(page.locator('#collectionButton'));await page.locator('#leaveCottage').waitFor({state:'visible'});assert.equal(await page.locator('#celebrate').isHidden(),true,'17 complete: no celebration');
+  await tap(page.locator('#leaveCottage'));step('17 of 18 complete: no celebration in the cottage');
   await label('Record findings in the field notebook','✓');
   await tap(page.locator('#collectionButton'));await page.locator('#celebrate').waitFor({state:'visible',timeout:20000});await snap('finale-cottage');
   const keep=s=>{const v=JSON.parse(s);return JSON.stringify([v.completed,v.tasks,v.dolls,v.placements,v.rotations,v.tools,v.barrow]);};
   const before=keep(await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5')));
   await page.locator('#celebrate').focus();await page.keyboard.press('Enter');await page.locator('#panelTitle').filter({hasText:'Thank you, explorer'}).waitFor({timeout:20000});
-  assert.match(await text('panelBody'),/17 thank-yous are still waiting/);await snap('finale-panel');
+  assert.match(await text('panelBody'),/18 thank-yous are still waiting/);await snap('finale-panel');
   await page.keyboard.press('Escape');await page.locator('#panelBackdrop').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>document.activeElement.id),'celebrate','focus returns to the celebrate button');
   await tap(page.locator('#celebrate'));await tap(page.locator('#celebrateDone'));await page.locator('#panelBackdrop').waitFor({state:'hidden'});
   assert.equal(keep(await page.evaluate(()=>localStorage.getItem('living-earth-regions-v5'))),before,'celebrating changes no progress');
   await tap(page.locator('#leaveCottage'));assert.equal(await page.evaluate(()=>document.body.classList.contains('in-cottage')),false);
-  step('17th activity completed in play; celebration opens by keyboard and touch, skips with Escape, replays, returns focus and changes nothing');}
+  step('18th activity completed in play; celebration opens by keyboard and touch, skips with Escape, replays, returns focus and changes nothing');}
  assert.deepEqual(errors,[],'no page errors');
  await browser.close();console.log(`PASS: ${mode} journey complete.`);
 })().catch(e=>{console.error('FAIL:',e.message);process.exit(1);});

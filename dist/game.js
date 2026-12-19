@@ -1,14 +1,15 @@
-import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.10';
+import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.11';
 import {species,historySource} from './data.js';
-import {SAVE_KEY,LEGACY_KEY,IDS,ACTION_IDS,fresh,readProgress,writeProgress,importProgress} from './progress.js?v=0.10';
-import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.10';
-import {expansionDetails} from './expansion.js?v=0.10';
-import {fieldDetails} from './workshop.js?v=0.10';
-import {biomeDetails} from './biomes.js?v=0.10';
-import {nightskyDetails} from './nightsky.js?v=0.10';
-import {REGIONS} from './regions.js?v=0.10';
-import {RETURN_NOTES} from './returns.js?v=0.10';
-import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.10';
+import {SAVE_KEY,LEGACY_KEY,IDS,ACTION_IDS,fresh,readProgress,writeProgress,importProgress} from './progress.js?v=0.11';
+import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.11';
+import {expansionDetails} from './expansion.js?v=0.11';
+import {fieldDetails} from './workshop.js?v=0.11';
+import {biomeDetails} from './biomes.js?v=0.11';
+import {nightskyDetails} from './nightsky.js?v=0.11';
+import {tidepoolDetails} from './tidepool.js?v=0.11';
+import {REGIONS} from './regions.js?v=0.11';
+import {RETURN_NOTES} from './returns.js?v=0.11';
+import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.11';
 const $=id=>document.getElementById(id);
 let storage;try{storage=window.localStorage;}catch{}
 const loaded=readProgress(storage);let state=loaded.state,blocked=loaded.blocked,world,selected=null,place=places[0],toastTimer,rewardTimer,panelFocus=null,audio;
@@ -23,7 +24,7 @@ const details={
  fungi:{title:'Wake a world inside the log',description:'Examine dry wood, add water, and observe the fungi.',actions:{dry:'The wood is dry. Try the watering can.','water':'Moist wood supports growth in this simplified model.','observe':'Fungi help recycle nutrients. Different fungi need different conditions.'}},
  museum:{title:'Walk through a changing Gulf',description:'Visit the living Gulf, the 2010 spill, and restoration.',actions:{before:'The Gulf supports wildlife, coastal habitats, and communities.',spill:'On April 20, 2010, the Deepwater Horizon explosion began a massive oil spill.',restore:'Restoration and monitoring continue long after an emergency.'}}
 };
-Object.assign(details,expansionDetails,fieldDetails,biomeDetails,nightskyDetails);
+Object.assign(details,expansionDetails,fieldDetails,biomeDetails,nightskyDetails,tidepoolDetails);
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),4300);}
 function sound(reward=false){if(!state.settings.sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime;for(const [i,f] of (reward?[523.25,659.25,783.99]:[659.25]).entries()){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(audio.destination);const at=t+i*.085;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.035,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+.48);o.start(at);o.stop(at+.5);}}catch{}}
 let saveWarned=false;function save(){try{writeProgress(storage,state,{blocked});saveWarned=false;$('saveStatus').textContent='Saved locally';return true;}catch(e){$('saveStatus').textContent='Progress needs a backup';if(!saveWarned){saveWarned=true;toast(e.message||'Save unavailable. Export your collection in Settings.');}return false;}}
