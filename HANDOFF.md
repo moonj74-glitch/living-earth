@@ -15,7 +15,7 @@ Sections 1–9 below are the original LE SETUPv3 handoff and are kept as history
 
 - **Branch:** `claude/le-0.6-desert-ice`, local clone at `C:UsersjasonClaude-Plugin-Testliving-earth`, `core.autocrlf=false`.
   - Pushed to GitHub with Jason's go-ahead: `38fe8a7` (0.6).
-  - Local only after that: 0.7, 0.8, 0.8.1, 0.9, 0.10 (Night Sky Hill) and 0.11 (Tide Pool; HEAD `eee4872`). Not merged, deployed or published.
+  - Local only after that: 0.7, 0.8, 0.8.1, 0.9, 0.10 (Night Sky Hill) and 0.11 (Tide Pool; habitat commit `eee4872`, review follow-up `9c5160b`). Not merged, deployed or published.
 - **Built since 0.5.1:**
   - **0.6:** the planned Desert Wash and Sea Ice Edge sections, the binoculars and ice-drill tools, and two dolls and cards (16 activities in all). Saves use schema 5 on `living-earth-regions-v5`; v4 and older keys are only read.
   - **0.7:** return visits. Each finished habitat shows the care given, with one optional note.
@@ -26,7 +26,7 @@ Sections 1–9 below are the original LE SETUPv3 handoff and are kept as history
   - **0.11:** Tide Pool (18th activity, commit `eee4872`; 18 activities in all): read the tide chart, watch anemones, count sea stars, watch a shore crab, compare pool water with a runoff channel, return an overturned rock; Tide pool otter doll (reuses the otter mesh). Chains after Night Sky Hill. Wording DRAFT pending Jason's review; card `source:null`. No new photos; all art code-drawn, `PHOTO-CREDITS.md` unchanged.
   - All `?v=` are `0.11`.
 - **Every planned level and feature on record is built.** GPT (LE SETUPv19) held further features until Jason's playtest; LE SETUPv21 then released the field journal, now built. Ambient sound stays held.
-- **Evidence:** 0.8.1 journeys desktop 52/52 and iPhone 54/54; 0.9 unit 24/24, scene 26/26, `tests/journal.cjs` 6/6 desktop and iPhone. **Current (0.11, HEAD `eee4872`, re-verified 2026-12-19 in a non-browser batch):** unit 36/36 (`node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs tests/nightsky.mjs tests/tidepool.mjs`), scene simulation 28 PASS including the full Tide Pool route; commit `eee4872` records the desktop browser journey complete rc=0 with the 18-activity finale (not re-run in the non-browser batch). `tests/journal.cjs` had a stale hardcoded count (16) that would now fail; fixed to a dynamic `IDS.length` check in this review and verified against the rendered template non-browser, but not re-run in a browser (hold). **Earlier evidence on 0.8 (`4279844`):**
+- **Evidence:** 0.8.1 journeys desktop 52/52 and iPhone 54/54; 0.9 unit 24/24, scene 26/26, `tests/journal.cjs` 6/6 desktop and iPhone. **Current (0.11; habitat commit `eee4872`, review follow-up `9c5160b`; parent re-verified 2026-12-19 non-browser):** unit 36/36 (`node --test tests/progress.mjs tests/collection.mjs tests/tools.mjs tests/nightsky.mjs tests/tidepool.mjs`), scene simulation 28 PASS including the full Tide Pool route; commit `eee4872` records the desktop browser journey complete rc=0 with the 18-activity finale (not re-run in the non-browser batch). `tests/journal.cjs` had a stale hardcoded count (16) that would now fail; fixed to a dynamic `IDS.length` check in this review and verified against the rendered template non-browser, but not re-run in a browser (hold). **Earlier evidence on 0.8 (`4279844`):**
   - unit tests: 23/23;
   - scene simulation: 26/26;
   - browser journeys: desktop 52/52 (`4279844`) and iPhone 13 emulation 54/54 (`7e4947c`), no page errors;
