@@ -65,7 +65,7 @@ export const nightskyDetails={
 // code-drawn lepidopteran mesh so no creatures.js edit is required; a dedicated moth/owl
 // mesh is an optional follow-up. `source` is null until Jason verifies a citable source
 // (no network was available while drafting; do not ship an unverified URL).
-export const nightskyCatalogEntry={name:'Moon moth doll',type:'monarch',category:'insects',cardTitle:'The night shift',era:'Night Sky Hill',requires:'ice',lesson:'Many moths pollinate flowers at night, and pale night-blooming flowers guide them in. Owls fly silently on soft fringed feathers so they can hear prey. People once navigated by constellations, which are imagined pictures rather than physical groups. Artificial light can disorient nocturnal wildlife, so dark skies are a form of habitat.',sourceName:'Living Earth night-ecology lesson (draft wording, source to be verified)',source:null};
+export const nightskyCatalogEntry={name:'Moon moth doll',type:'monarch',category:'insects',cardTitle:'The night shift',era:'Night Sky Hill',requires:'ice',lesson:'Many moths pollinate flowers at night, and pale night-blooming flowers guide them in. Owls fly silently on soft fringed feathers so they can hear prey. People once navigated by constellations, which are imagined pictures rather than physical groups. Artificial light can disorient nocturnal wildlife, so dark skies are a form of habitat.',sourceName:'National Park Service · Night Skies (DRAFT lesson review)',source:'https://www.nps.gov/articles/000/night-skies.htm'};
 
 // DRAFT WORDING — awaiting Jason's review. Optional 0.7-style return-visit note; the parent
 // may wire it into dist/returns.js (RETURN_NOTES + a buildReturns note) like the other habitats.

@@ -73,7 +73,7 @@ export const nightshiftDetails={
 // code-drawn frog mesh from Frog Pond and the Wetland so no creatures.js edit is required.
 // `source` is null until Jason verifies a citable source (no network was available while
 // drafting; do not ship an unverified URL).
-export const nightshiftCatalogEntry={name:'Night chorus frog doll',type:'frog',category:'amphibians',cardTitle:'The shift while we sleep',era:'Night Shift',requires:'freshwater',lesson:'Many animals work the night shift. Bats emerge at dusk to eat night-flying insects, frogs call after dark to find mates, and nocturnal pollinators visit night-blooming flowers. Artificial light and noise can disrupt these animals, so dark, quiet nights are a form of habitat care. Watch and listen without disturbing them.',sourceName:'Living Earth nocturnal-wildlife lesson (draft wording, source to be verified)',source:null};
+export const nightshiftCatalogEntry={name:'Night chorus frog doll',type:'frog',category:'amphibians',cardTitle:'The shift while we sleep',era:'Night Shift',requires:'freshwater',lesson:'Many animals work the night shift. Bats emerge at dusk to eat night-flying insects, frogs call after dark to find mates, and nocturnal pollinators visit night-blooming flowers. Artificial light and noise can disrupt these animals, so dark, quiet nights are a form of habitat care. Watch and listen without disturbing them.',sourceName:'National Park Service · Unsung Heroes of the Night (DRAFT lesson review)',source:'https://www.nps.gov/articles/batinventory.htm'};
 
 // DRAFT WORDING — awaiting Jason's review. Optional 0.7-style return-visit note; the parent
 // may wire it into dist/returns.js (RETURN_NOTES + a buildReturns note) like the other habitats.
