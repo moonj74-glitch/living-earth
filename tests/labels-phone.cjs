@@ -76,8 +76,10 @@ async function serve() {
     const travel = page.locator('#worldLabels .world-label.travel:not([hidden])');
     if (await travel.count()) {
       const tb = await travel.first().boundingBox();
+      const own = await travel.first().getAttribute('aria-label');
       const thit = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el ? (el.getAttribute('aria-label') || el.textContent) : null; }, [tb.x + tb.width / 2, tb.y + tb.height / 2]);
-      assert.ok(/lantern|travel|night/i.test(String(thit)), `travel sign should be tappable, got ${thit}`);
+      // The sign itself must be the topmost target at its own centre (sign names change by place, so compare with its own name).
+      assert.equal(thit, own, `travel sign should be tappable, got ${thit}`);
       console.log('PASS travel sign remains visible and reachable: ' + thit);
     } else {
       console.log('PASS no travel sign overlapping at this frame (label set clean)');
