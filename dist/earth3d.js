@@ -1,16 +1,16 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.13';
-import {routeTo} from './navigation.js?v=0.13';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.13';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.13';
-import {REGIONS,constrainPosition} from './regions.js?v=0.13';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.13';
-import {biomePlaces} from './biomes.js?v=0.13';
-import {nightskyPlaces} from './nightsky.js?v=0.13';
-import {tidepoolPlaces} from './tidepool.js?v=0.13';
-import {pollinatorPlaces} from './pollinator.js?v=0.13';
-import {freshwaterPlaces} from './freshwater.js?v=0.13';
-import {nightshiftPlaces} from './nightshift.js?v=0.13';
-import {sonoranPlaces} from './sonoran.js?v=0.13';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.13.1';
+import {routeTo} from './navigation.js?v=0.13.1';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.13.1';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.13.1';
+import {REGIONS,constrainPosition} from './regions.js?v=0.13.1';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.13.1';
+import {biomePlaces} from './biomes.js?v=0.13.1';
+import {nightskyPlaces} from './nightsky.js?v=0.13.1';
+import {tidepoolPlaces} from './tidepool.js?v=0.13.1';
+import {pollinatorPlaces} from './pollinator.js?v=0.13.1';
+import {freshwaterPlaces} from './freshwater.js?v=0.13.1';
+import {nightshiftPlaces} from './nightshift.js?v=0.13.1';
+import {sonoranPlaces} from './sonoran.js?v=0.13.1';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -131,7 +131,11 @@ export class EarthWorld{
  updateLabels(){this.nearest=null;let nearDist=Infinity;const active=[];for(const o of this.objects){const available=!this.inside&&!this.paused&&!this.workshop.busy&&o.region===this.region&&o.active();if(!available){o.label.hidden=true;continue;}const d=Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);if(d<o.range&&d<nearDist){nearDist=d;this.nearest=o;}if(d<(o.zone==='travel'?14:8.3))active.push({o,d});else o.label.hidden=true;}
  // At most three world labels are visible; the scene carries navigation.
  // Route signs to another map section stay labelled from farther away and do not use one of the three nearby slots.
- let shown=0;active.sort((a,b)=>a.d-b.d).forEach(({o})=>{if(o.zone!=='travel'&&shown++>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label,true,o.zone==='travel');o.label.classList.toggle('active',o===this.nearest);});
+ let shown=0;active.sort((a,b)=>a.d-b.d).forEach(({o})=>{o.label.classList.toggle('travel',o.zone==='travel');if(o.zone!=='travel'&&shown++>2){o.label.hidden=true;return;}this.project(o.position.clone().add(new T.Vector3(0,1.8,0)),o.label,true,o.zone==='travel');o.label.classList.toggle('active',o===this.nearest);});
+ // Deterministic overlap resolve: an actionable (non-travel) label always stays tappable; a travel sign whose label lands on top of one is hidden for this frame (its route and map entry are unchanged).
+ const actionBoxes=[];for(const {o} of active){if(o.zone==='travel'||o.label.hidden)continue;actionBoxes.push(o.label.getBoundingClientRect());}
+ for(const {o} of active){if(o.zone!=='travel'||o.label.hidden)continue;const r=o.label.getBoundingClientRect();if(actionBoxes.some(b=>r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top))o.label.hidden=true;}
+
  for(const s of this.labels){if(!this.inside||this.paused||!this.events.selected()){s.label.hidden=true;continue;}const id=this.events.state().placements[this.wallIndex()*SLOTS_PER_WALL+s.slot];s.label.textContent=id?'↔':'＋';s.label.setAttribute('aria-label','Place doll in shelf space '+(s.slot+1));this.project(s.position,s.label);}
  this.events.nearest(this.inside?null:this.nearest);
  }
