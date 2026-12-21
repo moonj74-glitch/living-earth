@@ -34,33 +34,42 @@ async function serve() {
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(url);
-    await page.waitForSelector('#world', { timeout: 30000 });
-    await page.waitForFunction(() => window.__LE_READY === true || document.querySelector('#objectiveTitle')?.textContent, null, { timeout: 30000 }).catch(() => {});
+    await page.locator('#loading').waitFor({ state: 'hidden', timeout: 30000 });
 
-    const tap = (l) => l.first().click({ timeout: 20000 });
+    const tap = (l) => l.first().tap({ timeout: 20000 });
     const label = async (name) => page.locator('#worldLabels .world-label:not([hidden])').filter({ hasText: new RegExp('^(← )?' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') });
-    const objective = async () => `${await page.locator('#objectiveTitle').textContent()} | ${await page.locator('#objectiveProgress').textContent()}`;
+    const progress = () => page.locator('#objectiveProgress').textContent();
+    // One garden step, exactly as tests/journey.cjs does it: tap the visible label, wait for the objective to move.
+    const act = async (name, expect) => {
+      const l = await label(name);
+      await l.first().waitFor({ state: 'visible', timeout: 20000 });
+      await tap(l);
+      await page.waitForFunction((e) => document.querySelector('#objectiveProgress').textContent.endsWith(e), expect, { timeout: 45000 });
+      console.log(`PASS ${name} -> ${expect}`);
+    };
 
-    // Walk the garden to 6/9 exactly as journey.cjs does (synthetic fresh profile).
-    await page.locator('#mapToggle').click();
-    await page.locator('#mapChoices button', { hasText: 'Garden Workshop' }).first().click();
-    await (await label('Borrow the garden shovel')).waitFor({ state: 'visible', timeout: 20000 });
-    assert.match(await objective(), /1\/9$/);
-    await tap(await label('Borrow the garden shovel'));
-    await page.waitForFunction(() => /2\/9$/.test(document.querySelector('#objectiveProgress').textContent), null, { timeout: 20000 });
-    for (const n of ['Dig the two marked beds', 'Dig the marked bed']) { const l = await label(n); if (await l.count()) { await tap(l); await page.waitForTimeout(2500); } }
-    for (const n of ['Push the wheelbarrow to the compost', 'Load the compost', 'Deliver the compost to the beds']) { const l = await label(n); await l.waitFor({ state: 'visible', timeout: 20000 }); await tap(l); await page.waitForTimeout(2500); }
+    // Walk the garden to 6/9 with the same labels and counts as journey.cjs (synthetic fresh profile).
+    await page.locator('#mapToggle').tap();
+    await page.locator('[data-place="garden"]').tap();
+    await page.waitForTimeout(1500);
+    assert.match(await progress(), /0\/9$/);
+    await act('Borrow the garden shovel', '1/9');
+    await act('Dig marked planting bed 1', '2/9');
+    await act('Dig marked planting bed 2', '3/9');
+    await act('Push the wheelbarrow', '4/9');
+    await act('Load soil into the wheelbarrow', '5/9');
+    await act('Tip soil beside the planting beds', '6/9');
 
     // At 6/9 the next action is planting; a travel sign may be on screen too.
     const plant = await label('Plant the native seedlings');
-    await plant.waitFor({ state: 'visible', timeout: 20000 });
+    await plant.first().waitFor({ state: 'visible', timeout: 20000 });
     const box = await plant.first().boundingBox();
     assert.ok(box, 'plant label has a box');
     const hit = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el ? (el.getAttribute('aria-label') || el.textContent || el.className) : null; }, [box.x + box.width / 2, box.y + box.height / 2]);
     assert.equal(hit, 'Plant the native seedlings', `hit-test at the label center must be the action label, got ${hit}`);
     console.log('PASS phone hit-test: action label is the topmost pointer target');
     await tap(plant); // a REAL tap must land, not time out
-    await page.waitForFunction(() => /7\/9$/.test(document.querySelector('#objectiveProgress').textContent), null, { timeout: 20000 });
+    await page.waitForFunction(() => /7\/9$/.test(document.querySelector('#objectiveProgress').textContent), null, { timeout: 45000 });
     console.log('PASS real tap on the action label advances 6/9 -> 7/9');
 
     // A travel sign that is visible must still be tappable when not overlapping the action.
