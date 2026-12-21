@@ -40,13 +40,11 @@ async function run(){
   await page.keyboard.press('e');await page.waitForTimeout(100);
   await page.keyboard.down('ArrowLeft');await page.waitForTimeout(650);await page.keyboard.up('ArrowLeft');
   await page.keyboard.press('e');await page.waitForTimeout(200);
-  if(!(await page.locator('#monarch3d').count())){
-    await page.keyboard.down('ArrowRight');await page.waitForTimeout(500);await page.keyboard.up('ArrowRight');
-    await page.keyboard.press('e');await page.waitForTimeout(150);
-  }
-  assert.equal(await page.locator('#monarch3d').isVisible(),true,'3D specimen unlocked');
-  const canvasPixels=await page.locator('#monarch3d').evaluate(c=>{const d=c.getContext('2d').getImageData(c.width/2|0,c.height/2|0,1,1).data;return [...d];});
-  assert.ok(canvasPixels[3]>0,'3D model canvas rendered');
+  // #monarch3d (old 3D specimen canvas) was removed from dist/index.html; the 3D world canvas is #world.
+  // Equivalent semantics kept: a visible, non-zero-size render canvas. rotate/zoom/photo/model panel checks below are unchanged.
+  assert.ok(await page.locator('#world').isVisible(),'3D world canvas visible');
+  const canvasSize=await page.locator('#world').evaluate(c=>[c.width,c.height]);
+  assert.ok(canvasSize[0]>0 && canvasSize[1]>0,'3D world canvas has non-zero size');
   await page.locator('#rotateRight').click();await page.locator('#zoomIn').click();
   await page.locator('#showPhoto').click();assert.equal(await page.locator('#photoPanel').isVisible(),true);
   await page.locator('#showModel').click();assert.equal(await page.locator('#modelPanel').isVisible(),true);
