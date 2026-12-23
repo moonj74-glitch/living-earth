@@ -26,3 +26,14 @@ test('stale expectedRaw writes and imports fail closed without replacing current
 
 // Existing shelf positions must survive the 0.3.1 -> 0.4 expansion exactly.
 test('v2 migration keeps every original shelf, pocket doll, partial task and rotation',()=>{const storage=new Storage(),old={version:2,completed:['meadow','forest','care'],discovered:['monarch','oak','dog'],dolls:['meadow','forest','care'],placements:Array(18).fill(null),rotations:{meadow:1.2},tasks:{pond:['sample-1']},settings:{sound:false,reducedMotion:true}};old.placements[17]='meadow';old.placements[2]='forest';storage.setItem(PRIOR_KEY,JSON.stringify(old));const loaded=readProgress(storage);assert.equal(loaded.migrated,true);assert.equal(loaded.state.version,5);assert.equal(loaded.state.placements.length,126);assert.deepEqual(loaded.state.placements.slice(0,18),old.placements);assert.equal(loaded.state.placements.indexOf('care'),-1);assert.deepEqual(loaded.state.tasks,old.tasks);assert.deepEqual(loaded.state.rotations,old.rotations);writeProgress(storage,loaded.state);assert.equal(storage.getItem(PRIOR_KEY),JSON.stringify(old));assert.deepEqual(readProgress(storage).state,loaded.state);});
+
+// A browser that refuses localStorage (for example Safari with all cookies blocked) leaves game.js
+// with storage undefined. That is not a damaged save: nothing is blocked, saves report the existing
+// "Save unavailable" message, and a backup can still be restored for this visit.
+test('no browser storage: fresh start is not treated as damaged, and a backup restores in memory',()=>{
+ const loaded=readProgress(undefined);assert.equal(loaded.blocked,false);assert.deepEqual(loaded.state,fresh());
+ assert.throws(()=>writeProgress(undefined,loaded.state,{expectedRaw:loaded.revision}),/Save unavailable/);
+ const v=fresh();v.completed=['care'];v.dolls=['care'];v.discovered=['dog'];
+ assert.deepEqual(importProgress(undefined,JSON.stringify(v),null),v);
+ assert.throws(()=>importProgress(undefined,'{"version":9}',null),/not supported/);
+});
