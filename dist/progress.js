@@ -1,6 +1,6 @@
-import {IDS,SHELVES,SLOTS_PER_WALL,CATALOG,unlockedShelves,canPlace} from './collection.js?v=0.14.1';
-import {validPoint,REGIONS} from './regions.js?v=0.14.1';
-import {TOOL_NAMES} from './tools.js?v=0.14.1';
+import {IDS,SHELVES,SLOTS_PER_WALL,CATALOG,unlockedShelves,canPlace} from './collection.js?v=0.14.2';
+import {validPoint,REGIONS} from './regions.js?v=0.14.2';
+import {TOOL_NAMES} from './tools.js?v=0.14.2';
 export {IDS};
 export const SAVE_KEY='living-earth-regions-v5';
 export const V4_KEY='living-earth-tools-v4';
@@ -52,8 +52,10 @@ export function readPrevious(storage){try{const raw=storage.getItem(PREVIOUS_KEY
 export function writeProgress(storage,state,{blocked=false,backup=false,expectedRaw}={}){if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');if(!storage)throw Error('Save unavailable. Export your collection in Settings.');const next=validateSave(state),text=JSON.stringify(next);
  const old=backup||expectedRaw!==undefined?storage.getItem(SAVE_KEY):null;
  if(expectedRaw!==undefined&&old!==expectedRaw){const error=Error('Another tab changed this collection. Reload or export this session before trying again.');error.code='save-conflict';throw error;}
- if(backup&&old!==null)storage.setItem(PREVIOUS_KEY,old);
- storage.setItem(SAVE_KEY,text);return next;}
+ // The undo copy is replaced first; when the save itself is then refused, the undo copy from before goes back.
+ const undo=backup&&old!==null,undoWas=undo?storage.getItem(PREVIOUS_KEY):null;if(undo)storage.setItem(PREVIOUS_KEY,old);
+ try{storage.setItem(SAVE_KEY,text);}catch(error){if(undo)try{if(undoWas===null)storage.removeItem(PREVIOUS_KEY);else storage.setItem(PREVIOUS_KEY,undoWas);}catch{/* the collection itself is unchanged */}throw error;}
+ return next;}
 // One-tap recovery after another tab saved: combine both tabs' progress. Nothing earned in either tab is dropped.
 // The saved copy keeps its shelf arrangement; dolls collected only in this tab wait in the pocket.
 export function mergeProgress(mine,otherRaw){const me=validateSave(mine);if(otherRaw===null||otherRaw===undefined)return me;const out=validateSave(JSON.parse(otherRaw)),union=(a,b)=>[...a,...b.filter(x=>!a.includes(x))];

@@ -44,3 +44,12 @@ test('no browser storage: fresh start is not treated as damaged, and a backup re
  assert.deepEqual(importProgress(undefined,JSON.stringify(v),null),v);
  assert.throws(()=>importProgress(undefined,'{"version":9}',null),/not supported/);
 });
+test('a restore whose save is refused leaves the older undo copy as it was',()=>{
+ // Codex, Round 6 rerun: the undo copy was replaced first and never put back.
+ const make=()=>{const s=new Storage(),v=fresh();s.removeItem=k=>{s.data.delete(k);};writeProgress(s,v);return {s,v};};
+ const incoming=()=>{const v=fresh();v.tasks={meadow:['observe']};return JSON.stringify(v);};
+ const refuse=s=>{const set=s.setItem.bind(s);s.setItem=(k,x)=>{if(k===SAVE_KEY)throw Error('Quota exceeded');set(k,x);};};
+ {const {s,v}=make();v.settings.sound=false;importProgress(s,JSON.stringify(v));const undo=s.getItem(SAVE_KEY+'-previous'),now=s.getItem(SAVE_KEY);assert.notEqual(undo,now);
+  refuse(s);assert.throws(()=>importProgress(s,incoming()),/Quota/);assert.equal(s.getItem(SAVE_KEY),now,'the collection stays');assert.equal(s.getItem(SAVE_KEY+'-previous'),undo,'and so does the undo copy');}
+ {const {s}=make();refuse(s);assert.throws(()=>importProgress(s,incoming()),/Quota/);assert.equal(s.getItem(SAVE_KEY+'-previous'),null,'no undo copy before, none after');}
+});
