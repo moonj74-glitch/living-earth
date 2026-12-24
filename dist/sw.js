@@ -7,10 +7,14 @@
    Nothing in this file has to change when the game does. */
 const CACHE = 'living-earth-offline-1', HOME = new URL('./', self.location).href;
 const ok = (res) => res && res.ok && !res.redirected;
-/* every file a page or script names: src/href in a page, './something.js' and './assets/...' in scripts */
+/* every file a page or script names: src/href in a page; "import ... from './x.js'" (beside the script) and './assets/...' (beside the page) in scripts */
 function named(text, base, isPage) {
-  const out = new Set(), re = isPage ? /(?:src|href)="([^":#]+\.(?:js|css|png|jpg|svg|webmanifest)(?:\?[^"]*)?)"/g : /["'`](\.\/[^"'`\s]+\.(?:js|css|png|jpg|svg)(?:\?[^"'`]*)?)["'`]/g;
-  for (const m of text.matchAll(re)) { const u = new URL(m[1], base); if (u.href.startsWith(HOME) && u.pathname !== self.location.pathname) out.add(u.href); }
+  const out = new Set(), add = (name, from) => { const u = new URL(name, from); if (u.href.startsWith(HOME) && u.pathname !== self.location.pathname) out.add(u.href); };
+  if (isPage) for (const m of text.matchAll(/(?:src|href)="([^":#]+\.(?:js|css|png|jpg|svg|webmanifest)(?:\?[^"]*)?)"/g)) add(m[1], HOME);
+  else {
+    for (const m of text.matchAll(/(?:\bfrom|\bimport|\bimport\()\s*["'](\.{1,2}\/[^"'\s]+\.js(?:\?[^"']*)?)["']/g)) add(m[1], base);
+    for (const m of text.matchAll(/["'`](\.\/assets\/[^"'`\s]+\.(?:png|jpg|svg|mp3|json)(?:\?[^"'`]*)?)["'`]/g)) add(m[1], HOME);
+  }
   return out;
 }
 /* keeps a page and all it needs; throws (and changes nothing that is in use) if any file cannot be had */
@@ -21,7 +25,7 @@ async function keep(page) {
     const url = todo.pop(); if (seen.has(url)) continue; seen.add(url);
     let res = same || /\?/.test(url) ? await cache.match(url) : null;
     if (!res) { const got = await fetch(url, { cache: 'no-cache' }); if (!ok(got)) throw new Error('not kept: ' + url); await cache.put(url, got.clone()); res = got; }
-    if (/\.js(\?|$)/.test(url) && !/\/vendor\//.test(url)) for (const u of named(await res.text(), HOME, false)) todo.push(u);
+    if (/\.js(\?|$)/.test(url) && !/\/vendor\//.test(url)) for (const u of named(await res.text(), url, false)) todo.push(u);
   }
   await cache.put(HOME, page);
   /* files of the page before this one stay until the next change: a window may still be opening it */
