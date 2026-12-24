@@ -5,7 +5,10 @@ import {fresh,ACTION_IDS,validateSave} from '../dist/progress.js';import {CATALO
 import {borrowTool,equipTool} from '../dist/tools.js';
 import {routeTo,walkable} from '../dist/navigation.js';
 const require=createRequire(import.meta.url),T=require('../dist/vendor/three.min.js');
-const canvasPackage=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/@napi-rs/canvas');
+// Label pictures: drawn by @napi-rs/canvas where it is installed (it was needed from one computer's own folder before). Without it a
+// stand-in takes the drawing calls: this test looks at shapes, routes and saves, never at the pictures.
+function plainCanvas(width,height){const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:k==='measureText'?t=>({width:String(t).length*10}):k==='getImageData'||k==='createImageData'?(x,y,w,h)=>({width:w,height:h,data:new Uint8ClampedArray(w*h*4)}):/Gradient|Pattern/.test(String(k))?()=>({addColorStop(){}}):()=>{},set:(o,k,v)=>(o[k]=v,true)});return {width,height,style:{},getContext:()=>ctx,toDataURL:()=>'data:,'};}
+const canvasPackage=(()=>{for(const f of [process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES&&process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/@napi-rs/canvas','@napi-rs/canvas'])if(f)try{return require(f);}catch(e){}return {createCanvas:plainCanvas};})();
 const elements=new Map();function element(){return {hidden:false,style:{},textContent:'',dataset:{},classList:{add(){},toggle(){},remove(){}},setAttribute(){},addEventListener(){},append(){},focus(){},getBoundingClientRect(){return {left:0,top:0,width:1200,height:800};}};}
 T.WebGLRenderer=class{constructor(){this.shadowMap={};}setPixelRatio(){}setClearColor(){}setSize(){}render(){}};T.Clock=class{getDelta(){return .045;}};
 globalThis.window={THREE:T,addEventListener(){}};globalThis.document={querySelectorAll:()=>[],createElement:tag=>tag==='canvas'?canvasPackage.createCanvas(512,128):element(),getElementById:id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id);}};globalThis.innerWidth=1200;globalThis.innerHeight=800;globalThis.devicePixelRatio=1;globalThis.requestAnimationFrame=()=>1;
