@@ -61,7 +61,7 @@ test('game.js callers carry the exact revision through save, import, and storage
  assert.match(source,/revision=loaded\.revision/,'loaded revision must be retained');
  assert.match(source,/writeProgress\(storage,state,\{expectedRaw:revision\}\)/,'save must pass expectedRaw');
  assert.match(source,/revision=JSON\.stringify\(saved\)/,'successful save must advance the revision');
- assert.match(source,/importProgress\(storage,await file\.text\(\),expected\)/,'import must pass the current raw save');
+ assert.match(source,/importProgress\(noStorage\?null:storage,await file\.text\(\),expected\)/,'import must pass the current raw save');
  assert.match(source,/e\.newValue!==revision/,'storage events must compare against the revision, not a reserialized state');
  assert.match(source,/e\.code==='save-conflict'/, 'save conflicts must take the dedicated recovery path');
 });

@@ -23,16 +23,19 @@ const mode=process.argv[2]||'desktop',url=process.env.JOURNEY_URL||'http://local
  let n=0;const snap=async name=>{if(!shots)return;fs.mkdirSync(shots,{recursive:true});await page.screenshot({path:path.join(shots,`${mode}-${String(++n).padStart(2,'0')}-${name}.png`)});};
  const text=id=>page.locator('#'+id).textContent();
  const objective=async()=>`${await text('objectiveTitle')} | ${await text('objectiveDetail')} | ${await text('objectiveProgress')}`;
- const tap=async l=>mode==='iphone'?l.tap():l.click();
+ // The backup reminder (0.14) opens after a collectible and can sit on a label: close it first, as a player would.
+ const tap=async l=>{const no=page.locator('#backupNudgeClose');if(await no.isVisible())await(mode==='iphone'?no.tap():no.click());return mode==='iphone'?l.tap():l.click();};
  const step=(msg)=>console.log('PASS: '+msg);
 
  async function label(name,expectProgress){
   // Exact match: Playwright's hasText is a case-insensitive substring match.
   const l=page.locator('#worldLabels .world-label:not([hidden])').filter({hasText:new RegExp('^(← )?'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$')});
   await l.first().waitFor({state:'visible',timeout:20000}).catch(async()=>{await snap('missing');throw Error(`No visible label "${name}". Visible: ${JSON.stringify(await page.locator('#worldLabels .world-label:not([hidden])').allTextContents())}; objective: ${await objective()}`);});
-  const before=await objective()+await text('toast');
+  const was=await objective(),before=was+await text('toast');
   await tap(l.first());
-  for(let i=0;i<90&&(await objective()+await text('toast'))===before;i++)await page.waitForTimeout(500);
+  // Messages queue (0.14), so a change of message is not yet the step; when progress should move, wait for the progress itself.
+  const moves=expectProgress&&!was.endsWith(expectProgress),dolls=await text('dollCount'),collects=name.startsWith('Collect ');
+  for(let i=0;i<90&&(collects?await text('dollCount')===dolls:moves?!(await objective()).endsWith(expectProgress):(await objective()+await text('toast'))===before);i++)await page.waitForTimeout(500);
   const now=await objective();
   if(expectProgress)assert.ok(now.endsWith(expectProgress),`"${name}" should reach ${expectProgress}; saw ${now} / ${await text('toast')}`);
   step(`${name} -> ${now}`);

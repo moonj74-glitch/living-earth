@@ -1,4 +1,4 @@
-import {ball,box,cylinder,stick,ring,material,creature,flower,tree} from './creatures.js?v=0.13.1';
+import {ball,box,cylinder,stick,ring,material,creature,flower,tree} from './creatures.js?v=0.14.0';
 const T=window.THREE;
 export const extraPlaces=[
  {id:'nectar',name:'Nectar Trail',number:'08',pos:[-15,4],title:'A trail of\nlittle landings.',description:'Connect flowers into\na patch of nectar.'},
@@ -44,5 +44,5 @@ export function buildExpansion(w,{sign,path,board}){
  const valve=new T.Group();cylinder(valve,'#a6a394',[0,.48,0],[.14,.9,.14]);const wheel=ring(valve,'#c48e62',.35,.065,1);wheel.rotation.x=0;obj('river','stop-discharge','Close the pollution-control valve',19.8,-8.4,valve,'museum');w.visuals.push(()=>{oil.visible=!w.has('river','stop-discharge');wheel.rotation.z=w.has('river','stop-discharge')?Math.PI/2:0;});
  for(let i=1;i<=2;i++){const waste=new T.Group();box(waste,'#b39a78',[0,.15,0],[.43,.3,.3]);obj('river','waste-'+i,'Remove model debris '+i,16.5,-8.5+i*1.4,waste,'museum',{active:()=>w.events.done('museum')&&w.has('river','stop-discharge')&&!w.has('river','waste-'+i)});w.visuals.push(()=>waste.visible=!w.has('river','waste-'+i));}
  const reeds=new T.Group();for(let i=0;i<7;i++)stick(reeds,[-.6+i*.2,0,0],[-.6+i*.2,.8+(i%2)*.2,0],.03,'#81a36b');obj('river','riverbank','Restore the model riverbank',17,-4.8,reeds,'museum',{active:()=>w.events.done('museum')&&w.has('river','waste-1')&&w.has('river','waste-2')&&!w.has('river','riverbank')});w.visuals.push(()=>reeds.scale.y=w.has('river','riverbank')?1:.08);
- const monitor=new T.Group();box(monitor,'#d9c7a1',[0,.8,0],[.8,1.2,.2]);board(monitor,'MONITOR',0,1,0,.75);obj('river','monitor','Advance years of restoration monitoring',20.2,-5.5,monitor,'museum',{active:()=>w.events.done('museum')&&w.has('river','riverbank')&&!w.has('river','monitor')});w.visuals.push(()=>waterway.material=material(w.events.done('river')?'#91bcb0':w.has('river','stop-discharge')?'#96a78e':'#819b85'));w.rewardObject('river',18.8,-3.6);
+ const monitor=new T.Group();box(monitor,'#d9c7a1',[0,.8,0],[.8,1.2,.2]);board(monitor,'MONITOR',0,1,.08,.75);obj('river','monitor','Advance years of restoration monitoring',20.2,-5.5,monitor,'museum',{active:()=>w.events.done('museum')&&w.has('river','riverbank')&&!w.has('river','monitor')});w.visuals.push(()=>waterway.material=material(w.events.done('river')?'#91bcb0':w.has('river','stop-discharge')?'#96a78e':'#819b85'));w.rewardObject('river',18.8,-3.6);
 }

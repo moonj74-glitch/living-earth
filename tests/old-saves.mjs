@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,validateSave,readProgress,writeProgress,importProgress,SAVE_KEY,V4_KEY,LAST_KEY,PRIOR_KEY,LEGACY_KEY,OLD_IDS,V3_IDS,IDS,ACTION_IDS,SPECIES} from '../dist/progress.js';
+import {fresh,validateSave,readProgress,writeProgress,importProgress,SAVE_KEY,V4_KEY,LAST_KEY,PRIOR_KEY,LEGACY_KEY,OLD_IDS,V3_IDS,IDS,ACTION_IDS,SPECIES,CORRUPT_KEY} from '../dist/progress.js';
 import {CATALOG,SHELVES,SLOTS_PER_WALL,canPlace} from '../dist/collection.js';
 import {TOOL_NAMES} from '../dist/tools.js';
 
@@ -100,11 +100,13 @@ test('step names the released 0.8 playtest and the 0.12 line could save are stil
 // renamed before 0.6 shipped (desert crust-sign/dig-nurse/storm-model, ice cover-white/cover-dark). The current line
 // treats the whole save as unreadable. Whether to translate or drop those names is a design choice; until then this
 // test pins the protection that keeps the player's bytes safe and recoverable.
-test('a 0.6-candidate save with since-renamed steps is kept untouched and can be replaced only by a restore',()=>{
+// From 0.14 (the December 14 repairs) an unreadable save no longer locks the game: its exact text is set aside and checked first, and
+// the original stays where it is until the first new save.
+test('a 0.6-candidate save with since-renamed steps is kept, exactly, and never lost by playing on or restoring',()=>{
  const storage=new Storage();storage.setItem(SAVE_KEY,V06_CANDIDATE);
- const loaded=readProgress(storage);assert.equal(loaded.blocked,true);assert.deepEqual(loaded.state,fresh());
- assert.throws(()=>writeProgress(storage,loaded.state,{blocked:loaded.blocked,expectedRaw:loaded.revision}));
- assert.equal(storage.getItem(SAVE_KEY),V06_CANDIDATE);
+ const loaded=readProgress(storage);assert.equal(loaded.blocked,false);assert.equal(loaded.recovered,true);assert.deepEqual(loaded.state,fresh());
+ assert.equal(storage.getItem(SAVE_KEY),V06_CANDIDATE,'looking changes nothing');assert.equal(storage.getItem(CORRUPT_KEY),V06_CANDIDATE,'set aside exactly');
+ const plays=new Storage();plays.setItem(SAVE_KEY,V06_CANDIDATE);const l=readProgress(plays);writeProgress(plays,l.state,{blocked:l.blocked,expectedRaw:l.revision});assert.equal(plays.getItem(CORRUPT_KEY),V06_CANDIDATE,'still there after a new save');
  assert.throws(()=>importProgress(new Storage(),JSON.stringify(JSON.parse(V06_CANDIDATE),null,2),null),/activity progress/);
  const good=fresh();good.completed=['meadow'];good.dolls=['meadow'];good.discovered=['monarch'];
  importProgress(storage,JSON.stringify(good),storage.getItem(SAVE_KEY));

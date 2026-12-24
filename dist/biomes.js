@@ -1,6 +1,6 @@
-import {ball,box,cylinder,stick,ring,creature} from './creatures.js?v=0.13.1';
-import {ACTION_IDS} from './progress.js?v=0.13.1';
-import {REGIONS} from './regions.js?v=0.13.1';
+import {ball,box,cylinder,stick,ring,creature} from './creatures.js?v=0.14.0';
+import {ACTION_IDS} from './progress.js?v=0.14.0';
+import {REGIONS} from './regions.js?v=0.14.0';
 const T=window.THREE;
 // 0.6: the planned desert and ice map sections, each reached by a real arch in Home Park.
 export const biomePlaces=[
@@ -27,7 +27,8 @@ export function buildBiomes(ws){
  const gate=(text,colors)=>{const g=new T.Group();for(const x of [-.8,.8])stick(g,[x,0,0],[x,2.2,0],.08,colors[0]);box(g,colors[1],[0,2.25,0],[2,.35,.16]);board(g,text,0,2.25,.12,1.9);return g;};
  const backSign=(region,to,x=-12,z=10,id='park-from-'+region,active=()=>true)=>{const g=new T.Group();stick(g,[0,0,0],[0,1.7,0],.08,'#a58d67');board(g,'← HOME PARK',0,1.75,0,2.5);ws.add('travel',id,'Return to Home Park',x,z,g,active,()=>w.switchRegion('park',to),region,2.6);};
  const post=(g,text)=>{stick(g,[0,0,0],[0,1.3,0],.06,'#9c8160');board(g,text,0,1.35,.05,1.6);return g;};
- let warned=0;const warn=text=>{if(!w.paused&&w.time>warned){warned=w.time+7;w.events.message(text);}};
+ // Each warning keeps its own 7-second cooldown, so the tortoise reminder never hides the soil-crust one.
+ const warned={};const warn=text=>{if(!w.paused&&w.time>(warned[text]||0)){warned[text]=w.time+7;w.events.message(text);}};
 
  // Home Park arches: west of the meadow to the desert, east of the pond to the ice.
  path(w.park,[[-12,5.5],[-15,7.4],[-18,8.5]],1.2);
@@ -51,10 +52,10 @@ export function buildBiomes(ws){
  const view=new T.Group();post(view,'VIEWING SPOT');ring(view,'#b58d5e',.7,.04,.06);
  ws.add('desert','watch-tortoise','Watch the tortoise through binoculars',-2.5,1.6,view,()=>next('desert','watch-tortoise'),()=>ws.step('desert','watch-tortoise','binoculars',2.4),'desert',2.4);
  const tortoise=creature('tortoise',{scale:.9});d.add(tortoise);
- w.visuals.push(()=>{const t=w.time*.08;tortoise.position.set(-11+Math.sin(t)*2.2,0,-7+Math.cos(t*.7)*1.2);tortoise.rotation.y=Math.atan2(-Math.cos(t)*2.2,Math.sin(t*.7)*.84);if(w.region!=='desert'||w.inside)return;const p=w.playerPos;if(Math.hypot(p.x-tortoise.position.x,p.z-tortoise.position.z)<3)warn('Give the tortoise space. Watching from the trail keeps it calm.');else if(CRUST.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))warn('You’re on living soil crust! Step back onto the trail so it can keep holding the soil.');});
+ w.visuals.push(()=>{const t=w.time*.08;tortoise.position.set(-11+Math.sin(t)*2.2,0,-7+Math.cos(t*.7)*1.2);tortoise.rotation.y=Math.atan2(-Math.cos(t)*2.2,Math.sin(t*.7)*.84);if(w.region!=='desert'||w.inside)return;const p=w.playerPos;if(Math.hypot(p.x-tortoise.position.x,p.z-tortoise.position.z)<3)warn('Give the tortoise space. Watching from the trail keeps it calm.');if(CRUST.some(([x,z])=>Math.hypot(p.x-x,p.z-z)<.7))warn('You’re on living soil crust! Step back onto the trail so it can keep holding the soil.');});
  // Palo verde nurse tree with a ranger-prepared plot in its shade.
  const nurse=new T.Group();stick(nurse,[0,0,0],[0,1.4,0],.12,'#9bb26a');for(const [x,z] of [[-.7,.2],[.6,-.3],[.1,.6]])stick(nurse,[0,1.2,0],[x,2,z],.06,'#9bb26a');for(const [x,y,z,s] of [[0,2.2,0,1.3],[-.8,2,.3,.9],[.8,2.05,-.2,1],[.2,2.4,.6,.8]])ball(nurse,'#b9c97c',[x,y,z],[s,s*.45,s]);nurse.position.set(2,0,5.2);d.add(nurse);cylinder(d,'#cdb184',[2.2,.02,4.2],[1.5,.03,1.3]);
- const plot=new T.Group();cylinder(plot,'#9a7b55',[0,.05,0],[.55,.1,.55]);const flag=new T.Group();stick(flag,[.45,0,0],[.45,.7,0],.02,'#8a7356');box(flag,'#e0795a',[.55,.64,0],[.2,.12,.02]);plot.add(flag);const sprout=creature('saguaro',{scale:.22});plot.add(sprout);
+ const plot=new T.Group();cylinder(plot,'#9a7b55',[0,.05,0],[.55,.1,.55]);const flag=new T.Group();stick(flag,[.45,0,0],[.45,.7,0],.02,'#8a7356');box(flag,'#e0795a',[.55,.64,0],[.2,.12,.02]);plot.add(flag);const sprout=creature('saguaro-seedling');plot.add(sprout);
  ws.add('desert','choose-plot','Choose the prepared plot in the shade',2.3,3.8,plot,()=>next('desert','choose-plot'),()=>w.events.action('desert','choose-plot'),'desert');
  ws.add('desert','plant-saguaro','Plant the saguaro seedling',2.3,3.8,null,()=>next('desert','plant-saguaro'),()=>w.events.action('desert','plant-saguaro'),'desert');
  ws.add('desert','water-saguaro','Water the saguaro seedling',2.3,3.8,null,()=>next('desert','water-saguaro'),()=>ws.step('desert','water-saguaro','wateringcan'),'desert');
