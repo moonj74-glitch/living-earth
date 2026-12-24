@@ -1,13 +1,13 @@
-import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.14.0';
-import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.14.0';
-import {buildBiomes} from './biomes.js?v=0.14.0';
-import {buildReturns} from './returns.js?v=0.14.0';
-import {buildNightSky} from './nightsky.js?v=0.14.0';
-import {buildTidePool} from './tidepool.js?v=0.14.0';
-import {buildPollinator} from './pollinator.js?v=0.14.0';
-import {buildFreshwater} from './freshwater.js?v=0.14.0';
-import {buildNightShift} from './nightshift.js?v=0.14.0';
-import {buildSonoran} from './sonoran.js?v=0.14.0';
+import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.14.1';
+import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.14.1';
+import {buildBiomes} from './biomes.js?v=0.14.1';
+import {buildReturns} from './returns.js?v=0.14.1';
+import {buildNightSky} from './nightsky.js?v=0.14.1';
+import {buildTidePool} from './tidepool.js?v=0.14.1';
+import {buildPollinator} from './pollinator.js?v=0.14.1';
+import {buildFreshwater} from './freshwater.js?v=0.14.1';
+import {buildNightShift} from './nightshift.js?v=0.14.1';
+import {buildSonoran} from './sonoran.js?v=0.14.1';
 const T=window.THREE;
 export const fieldPlaces=[
  {id:'garden',name:'Garden Workshop',number:'14',pos:[-7,15],region:'park',title:'Fetch. Dig.\nGrow something.',description:'A shovel, a wheelbarrow,\nand a little patient care.'},
