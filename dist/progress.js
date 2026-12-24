@@ -52,8 +52,11 @@ export function readPrevious(storage){try{const raw=storage.getItem(PREVIOUS_KEY
 export function writeProgress(storage,state,{blocked=false,backup=false,expectedRaw}={}){if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');if(!storage)throw Error('Save unavailable. Export your collection in Settings.');const next=validateSave(state),text=JSON.stringify(next);
  const old=backup||expectedRaw!==undefined?storage.getItem(SAVE_KEY):null;
  if(expectedRaw!==undefined&&old!==expectedRaw){const error=Error('Another tab changed this collection. Reload or export this session before trying again.');error.code='save-conflict';throw error;}
+ const undo=backup?storage.getItem(PREVIOUS_KEY):null;
  if(backup&&old!==null)storage.setItem(PREVIOUS_KEY,old);
- storage.setItem(SAVE_KEY,text);return next;}
+ // A restore that fails changes nothing, so the undo copy from the restore before it goes back too.
+ try{storage.setItem(SAVE_KEY,text);}catch(error){if(backup&&old!==null)try{if(undo===null)storage.removeItem(PREVIOUS_KEY);else storage.setItem(PREVIOUS_KEY,undo);}catch{}throw error;}
+ return next;}
 // One-tap recovery after another tab saved: combine both tabs' progress. Nothing earned in either tab is dropped.
 // The saved copy keeps its shelf arrangement; dolls collected only in this tab wait in the pocket.
 export function mergeProgress(mine,otherRaw){const me=validateSave(mine);if(otherRaw===null||otherRaw===undefined)return me;const out=validateSave(JSON.parse(otherRaw)),union=(a,b)=>[...a,...b.filter(x=>!a.includes(x))];
