@@ -1,4 +1,4 @@
-import {ball,stick,creature,flower} from './creatures.js?v=0.14.2';
+import {ball,stick,creature,flower} from './creatures.js?v=0.14.3';
 const T=window.THREE;
 // 0.7 return visits (LE SETUPv14): once a habitat's own activity is complete, the place shows the care given.
 // Derived from saved progress only; nothing new is saved. No time jump, no promised wildlife.

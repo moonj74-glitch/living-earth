@@ -87,3 +87,7 @@ button{touch-action:manipulation}
 #objective .hint-button{grid-column:2;grid-row:2;margin:0}
 #objectiveDetail{line-height:1.35!important}
 }
+/* The first tip and the other-window notice never lie over the name of the place (0.14.3): on a phone the two small lines under the
+   name wait until the message is closed; on a wider screen the message sits beside the name. */
+@media(max-width:700px){body:has(#guideTip:not([hidden])) .place p,body:has(#conflictNotice:not([hidden])) .place p{visibility:hidden}}
+@media(min-width:701px) and (max-width:1279px){#guideTip,#conflictNotice{left:auto;right:14px;transform:none;max-width:calc(100vw - 346px)}}

@@ -1,4 +1,4 @@
-import {REGIONS,walkableIn} from './regions.js?v=0.14.2';
+import {REGIONS,walkableIn} from './regions.js?v=0.14.3';
 export function walkable(x,z,region='park'){return walkableIn(region,x,z);}
 export function routeTo(start,target,region='park'){const bounds=REGIONS[region].bounds,strict=(x,z)=>walkable(x,z,region),inside=REGIONS[region].avoid?.filter(([ax,az])=>Math.hypot(start.x-ax,start.z-az)<1.05),ok=(x,z)=>walkableIn(region,x,z,inside),end={x:Math.max(-bounds.x,Math.min(bounds.x,target.x)),z:Math.max(-bounds.z,Math.min(bounds.z,target.z))},step=.7;
  if(!strict(end.x,end.z)){let best=null,score=Infinity;for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){const x=end.x+i*.4,z=end.z+j*.4,d=i*i+j*j;if(strict(x,z)&&d<score){score=d;best={x,z};}}if(!best)return [];Object.assign(end,best);}
