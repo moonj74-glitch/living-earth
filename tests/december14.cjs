@@ -21,7 +21,8 @@ server.listen(0,'127.0.0.1',async()=>{const url=`http://127.0.0.1:${server.addre
  await w.close();
  ok('the map says how many places are helped',/1 of \d+ places helped/.test(await a.evaluate(()=>document.querySelector('#mapChoices .map-summary')?.textContent||'')));
  // The backup reminder: only its buttons catch taps.
- const over=await a.evaluate(()=>{const n=document.querySelector('#backupNudge');if(!n)return'missing';n.hidden=false;const s=n.querySelector('span').getBoundingClientRect(),x=document.querySelector('#backupNudgeClose').getBoundingClientRect();const at=(r)=>document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const words=n.contains(at(s)),close=at(x)?.id;n.hidden=true;return JSON.stringify({words,close});});
+ // The game never shows it together with the other-window notice, which closing window w has just brought back.
+ const over=await a.evaluate(()=>{const n=document.querySelector('#backupNudge');if(!n)return'missing';document.querySelector('#conflictNotice').hidden=true;n.hidden=false;const s=n.querySelector('span').getBoundingClientRect(),x=document.querySelector('#backupNudgeClose').getBoundingClientRect();const at=(r)=>document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const words=n.contains(at(s)),close=at(x)?.id;n.hidden=true;return JSON.stringify({words,close});});
  ok('the backup reminder’s words never block what is behind them, and its close button works ('+over+')',over==='{"words":false,"close":"backupNudgeClose"}');
  await a.close();
  // A phone with tools in hand: the task card, the tools and the notices keep clear of each other.
