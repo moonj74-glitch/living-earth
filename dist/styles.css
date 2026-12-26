@@ -56,7 +56,7 @@ button{touch-action:manipulation}
 .counter{font-size:12px}
 #mapToggle{font-size:12px}
 .shelf-categories button,#dollTray button,#dollTray strong,.shelf-actions button,.doll-status,#pocketSummary,#toolChoices button,.toolbelt small{font-size:12px}
-#backupNudge{top:200px;font-size:12px;padding-left:12px}
+#backupNudge{top:max(200px,var(--below-name,200px));font-size:12px;padding-left:12px}
 }
 @media(pointer:coarse){.shelf-actions button,.shelf-categories button,#dollTray button,#toolChoices button,#mapChoices button,#panel button,.interact{min-height:44px}
 .shelf-actions button,.shelf-categories button{min-width:44px}
@@ -72,7 +72,7 @@ button{touch-action:manipulation}
 #guideTip button,#conflictNotice button{min-height:44px;border-radius:14px;padding:0 14px;font-size:13px;font-weight:800;background:#294f3e;color:#fff;flex-shrink:0}
 .hint-button{margin-left:4px;flex-shrink:0;min-height:34px;border-radius:14px;padding:0 12px;background:#f6dcad;color:#4f3a1c;font-size:12px;font-weight:800;border:1px solid #e7c98f}
 .world-label.hinted{box-shadow:0 0 0 3px #f2c94c,0 3px 15px #26462c19}
-@media(max-width:700px){#guideTip,#conflictNotice{top:200px;font-size:12px;padding-left:12px}}
+@media(max-width:700px){#guideTip,#conflictNotice{top:max(200px,var(--below-name,200px));font-size:12px;padding-left:12px}}
 @media(pointer:coarse){.hint-button{min-height:44px;min-width:44px}}
 /* 0.8.3 (GREV round 3): screen-reader announcer, map progress line. */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -87,7 +87,7 @@ button{touch-action:manipulation}
 #objective .hint-button{grid-column:2;grid-row:2;margin:0}
 #objectiveDetail{line-height:1.35!important}
 }
-/* The first tip and the other-window notice never lie over the name of the place (0.14.3): on a phone the two small lines under the
-   name wait until the message is closed; on a wider screen the message sits beside the name. */
-@media(max-width:700px){body:has(#guideTip:not([hidden])) .place p,body:has(#conflictNotice:not([hidden])) .place p{visibility:hidden}}
-@media(min-width:701px) and (max-width:1279px){#guideTip,#conflictNotice{left:auto;right:14px;transform:none;max-width:calc(100vw - 346px)}}
+/* The first tip and the other-window notice never lie over the name of the place (0.14.4): on a phone the two small lines under the
+   name wait until the message is closed, and the message starts below the last line of the name, however many lines that takes (game.js); on a wider screen the message sits beside the name. */
+@media(max-width:700px){body:has(#guideTip:not([hidden])) .place p,body:has(#conflictNotice:not([hidden])) .place p,body:has(#backupNudge:not([hidden])) .place p{visibility:hidden}}
+@media(min-width:701px) and (max-width:1279px){#guideTip,#conflictNotice,#backupNudge{left:auto;right:14px;transform:none;max-width:calc(100vw - 346px)}}

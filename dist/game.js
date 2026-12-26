@@ -1,19 +1,19 @@
-import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.3';
-import {species,historySource} from './data.js?v=0.14.3';
-import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress} from './progress.js?v=0.14.3';
-import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.14.3';
-import {expansionDetails} from './expansion.js?v=0.14.3';
-import {fieldDetails} from './workshop.js?v=0.14.3';
-import {biomeDetails} from './biomes.js?v=0.14.3';
-import {nightskyDetails} from './nightsky.js?v=0.14.3';
-import {tidepoolDetails} from './tidepool.js?v=0.14.3';
-import {pollinatorDetails} from './pollinator.js?v=0.14.3';
-import {freshwaterDetails} from './freshwater.js?v=0.14.3';
-import {nightshiftDetails} from './nightshift.js?v=0.14.3';
-import {sonoranDetails} from './sonoran.js?v=0.14.3';
-import {REGIONS} from './regions.js?v=0.14.3';
-import {RETURN_NOTES} from './returns.js?v=0.14.3';
-import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.14.3';
+import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.4';
+import {species,historySource} from './data.js?v=0.14.4';
+import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress} from './progress.js?v=0.14.4';
+import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.14.4';
+import {expansionDetails} from './expansion.js?v=0.14.4';
+import {fieldDetails} from './workshop.js?v=0.14.4';
+import {biomeDetails} from './biomes.js?v=0.14.4';
+import {nightskyDetails} from './nightsky.js?v=0.14.4';
+import {tidepoolDetails} from './tidepool.js?v=0.14.4';
+import {pollinatorDetails} from './pollinator.js?v=0.14.4';
+import {freshwaterDetails} from './freshwater.js?v=0.14.4';
+import {nightshiftDetails} from './nightshift.js?v=0.14.4';
+import {sonoranDetails} from './sonoran.js?v=0.14.4';
+import {REGIONS} from './regions.js?v=0.14.4';
+import {RETURN_NOTES} from './returns.js?v=0.14.4';
+import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.14.4';
 const $=id=>document.getElementById(id);
 let storage;try{storage=window.localStorage;}catch{}
 const EXPORT_KEY='living-earth-last-export';// Separate additive key: the save format itself is unchanged.
@@ -164,6 +164,9 @@ document.querySelector('.wordmark').onclick=e=>{e.preventDefault();if(!world){sh
 let tipClosed=false;
 const firstVisit=()=>!blocked&&!state.settings.onboarded&&!state.completed.length&&!state.dolls.length&&!Object.keys(state.tasks).length;
 function syncGuide(){const on=!!world&&firstVisit();if(world)world.onboardId=on?'watch':null;$('guideTip').hidden=!on||tipClosed||conflict||world.inside;}
+// Georgia is wider than the letters a computer without it uses, so the name can take three lines. Where it ends is measured, not guessed.
+function belowName(){const r=$('placeTitle').getBoundingClientRect();if(r.height)document.documentElement.style.setProperty('--below-name',Math.ceil(r.bottom+10)+'px');}
+belowName();addEventListener('resize',belowName);if(window.ResizeObserver)new ResizeObserver(belowName).observe($('placeTitle'));
 $('guideTipClose').onclick=()=>{tipClosed=true;syncGuide();$('world').focus();};
 // Hint: light up the nearest thing to help with for a few seconds.
 function showHint(){if(!world){showSettings();return;}if(world.inside){toast($('shelfHint').textContent);return;}if(world.workshop.busy){toast('Finish this action first.');return;}const o=world.hint(place.id==='commons'?(state.dolls.length?'commons':'meadow'):place.id);toast(o?'Hint: '+o.name+(Math.hypot(o.position.x-world.playerPos.x,o.position.z-world.playerPos.z)<o.range?'. It’s right here.':'. Follow the glowing dots.'):'Nothing here needs help right now. Choose Explore the world to visit another place.');$('world').focus();}
