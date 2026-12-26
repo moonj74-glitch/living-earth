@@ -14,3 +14,6 @@ test('offline: a kept file is used as it is and never overwritten on its own',as
  assert.equal(await(await ask('https://x/p/game.js?v=1')).text(),'old');await Promise.all(waits);await new Promise(r=>setTimeout(r,10));assert.equal(kept.get('https://x/p/game.js?v=1'),'old');assert.equal(asked,0);
  assert.equal(await(await ask('https://x/p/game.js?v=2')).text(),'new');
 });
+test('no line about desert washes says to stay out only when it storms (0.14.6)',async()=>{
+ const fs=await import('node:fs');for(const f of ['biomes','collection','sonoran']){const s=fs.readFileSync(new URL('../dist/'+f+'.js',import.meta.url),'utf8');assert.ok(!/in storms/.test(s),f);assert.match(s,/near or upstream/,f);}
+});

@@ -12,7 +12,7 @@
 // blooms and water harvesting. Chain order across section N: ice -> nightsky -> tidepool ->
 // pollinator -> freshwater -> nightshift -> sonoran. This module gates on nightshift (see
 // CHAIN below and `requires` in the catalog entry).
-import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.5';
+import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.6';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).
@@ -55,7 +55,7 @@ export const sonoranDetails={
   'desert-bee':'A desert bee visits the blooms. Desert flowers time their blooming to rain, and their pollinators time their activity to the flowers.',
   'swale-dig':'The swale is dug. A shallow, rock-lined channel slows rainwater so it soaks in beside the plants instead of running off.',
   'swale-plant':'Desert grasses are planted in the swale. Their roots hold the soil and use the collected water.',
-  'harvest-log':'Harvest recorded: rain measured, blooms counted, a swale dug and planted. Real water harvesting in deserts is designed with local expertise, and washes can flood suddenly — stay out of them in storms.'},
+  'harvest-log':'Harvest recorded: rain measured, blooms counted, a swale dug and planted. Real water harvesting in deserts is designed with local expertise, and washes can flood suddenly, even under a blue sky — stay out of them when storms are near or upstream.'},
  prompts:{
   'gauge-read':'Read the rain gauge at the ramada.',
   'bloom-count':'Count the desert wildflowers that bloomed after the rain.',
@@ -72,7 +72,7 @@ export const sonoranDetails={
 // code-drawn saguaro mesh from Desert Wash so no creatures.js edit is required. `source`
 // is null until Jason verifies a citable source (no network was available while drafting;
 // do not ship an unverified URL).
-export const sonoranCatalogEntry={name:'Sonoran saguaro doll',type:'saguaro',category:'plants',cardTitle:'When the desert blooms',era:'Sonoran Desert',requires:'nightshift',lesson:'The Sonoran Desert blooms after rain: many wildflowers wait as seeds until the right storm arrives, and their pollinators follow the bloom. Saguaro cacti grow slowly and can live for more than a century. Shallow swales can harvest rain for desert plants, but real desert water harvesting is designed with local expertise — and desert washes can flood suddenly, so stay out of them in storms.',sourceName:'National Park Service · Water in Saguaro National Park (DRAFT lesson review)',source:'https://www.nps.gov/sagu/learn/nature/water-in-saguaro-national-park.htm'};
+export const sonoranCatalogEntry={name:'Sonoran saguaro doll',type:'saguaro',category:'plants',cardTitle:'When the desert blooms',era:'Sonoran Desert',requires:'nightshift',lesson:'The Sonoran Desert blooms after rain: many wildflowers wait as seeds until the right storm arrives, and their pollinators follow the bloom. Saguaro cacti grow slowly and can live for more than a century. Shallow swales can harvest rain for desert plants, but real desert water harvesting is designed with local expertise — and desert washes can flood suddenly, even under a blue sky, so stay out of them when storms are near or upstream.',sourceName:'National Park Service · Water in Saguaro National Park (DRAFT lesson review)',source:'https://www.nps.gov/sagu/learn/nature/water-in-saguaro-national-park.htm'};
 
 // DRAFT WORDING — awaiting Jason's review. Optional 0.7-style return-visit note; the parent
 // may wire it into dist/returns.js (RETURN_NOTES + a buildReturns note) like the other habitats.

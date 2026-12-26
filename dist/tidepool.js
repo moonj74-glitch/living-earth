@@ -8,7 +8,7 @@
 // this exactly like tests/nightsky.mjs). No photo assets are added or referenced: all art is
 // code-drawn, and the collectible card carries no species photo (same no-photo pattern as the
 // desert/ice/nightsky cards).
-import {ball,box,cylinder,stick,ring,material,tree} from './creatures.js?v=0.14.5';
+import {ball,box,cylinder,stick,ring,material,tree} from './creatures.js?v=0.14.6';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).
@@ -67,7 +67,7 @@ export const tidepoolDetails={
 // code-drawn otter mesh from River Recovery so no creatures.js edit is required.
 // `source` is null until Jason verifies a citable source (no network was available while
 // drafting; do not ship an unverified URL).
-export const tidepoolCatalogEntry={name:'Tide pool otter doll',type:'otter',category:'mammals',cardTitle:'Life between the tides',era:'Tide Pool',requires:'nightsky',lesson:'Tide pools are small windows into the ocean, reachable at low tide. Anemones, sea stars and crabs wait for the water to return. Look without removing animals, and return every rock exactly where you found it. Runoff from streets and lawns can carry pollution into these pools, the same kind of pollution that once harmed rivers like the Cuyahoga. Otters forage along rocky shores like this one.',sourceName:'National Park Service · Rocky Intertidal Zone (DRAFT lesson review)',source:'https://www.nps.gov/cabr/learn/nature/tidepools.htm?lv=true'};
+export const tidepoolCatalogEntry={name:'Tide pool otter doll',type:'otter',category:'mammals',cardTitle:'Life between the tides',era:'Tide Pool',requires:'nightsky',lesson:'Tide pools are small windows into the ocean, reachable at low tide. Anemones, sea stars and crabs wait for the water to return. Look without removing animals, and return every rock exactly where you found it. Runoff from streets and lawns can carry pollution into these pools. Rivers like the Cuyahoga were once harmed by pollution too, much of it factory waste and sewage. Otters forage along rocky shores like this one.',sourceName:'National Park Service · Rocky Intertidal Zone (DRAFT lesson review)',source:'https://www.nps.gov/cabr/learn/nature/tidepools.htm?lv=true'};
 
 // DRAFT WORDING — awaiting Jason's review. Optional 0.7-style return-visit note; the parent
 // may wire it into dist/returns.js (RETURN_NOTES + a buildReturns note) like the other habitats.

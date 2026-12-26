@@ -28,6 +28,7 @@ GPT (Codex, GPT-6.2 Sol / xhigh). Source candidate `cb2b614214602f4b6c5352cc8275
 
 ## Sonoran Desert
 - [NPS, Water in Saguaro National Park](https://www.nps.gov/sagu/learn/nature/water-in-saguaro-national-park.htm) — rainfall varies significantly, affects plants/animals, and storms may rapidly flood washes.
+- [NPS, Zion flash floods](https://www.nps.gov/zion/planyourvisit/flash-flood.htm) — floods are often caused by storms miles away and can come with sunny skies overhead.
 - [NPS, Organ Pipe Cactus weather](https://home.nps.gov/orpi/planyourvisit/weather.htm) — seasonal rains and blooming cycles, pollination and flash flooding.
 - [NPS, Saguaros](https://home.nps.gov/tont/learn/nature/saguaro.htm) — very slow growth, commonly more than 100 years of life, and flower/animal pollination.
 - [University of Arizona Cooperative Extension, Passive Water Harvesting](https://extension.arizona.edu/sites/default/files/2024-08/az1564.pdf#page=1) — shallow swales and berms hold/slacken runoff for plant use; site-specific design matters. The modeled activities are educational and not field construction directions.
