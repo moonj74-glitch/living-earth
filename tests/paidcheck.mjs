@@ -14,6 +14,16 @@ test('offline: a kept file is used as it is and never overwritten on its own',as
  assert.equal(await(await ask('https://x/p/game.js?v=1')).text(),'old');await Promise.all(waits);await new Promise(r=>setTimeout(r,10));assert.equal(kept.get('https://x/p/game.js?v=1'),'old');assert.equal(asked,0);
  assert.equal(await(await ask('https://x/p/game.js?v=2')).text(),'new');
 });
-test('no line about desert washes says to stay out only when it storms (0.14.6)',async()=>{
- const fs=await import('node:fs');for(const f of ['biomes','collection','sonoran']){const s=fs.readFileSync(new URL('../dist/'+f+'.js',import.meta.url),'utf8');assert.ok(!/in storms/.test(s),f);assert.match(s,/near or upstream/,f);}
+// Each warning by itself (0.14.7): one that lost "blue sky" or "upstream" used to be covered by another one in the same file.
+const washWarnings=s=>[...s.matchAll(/[^.:'’]*\bwash(?:es)?\b[^.]*\bflood[^.]*\.|[^.:'’]*\bflood[^.]*\bwash(?:es)?\b[^.]*\./g)].map(m=>m[0]);
+const whole=w=>/even under a blue sky/.test(w)&&/storms are near or upstream/.test(w)&&/stay out/i.test(w)&&!/in storms/.test(w);
+test('every single warning about desert washes says: a flood under a blue sky, storms near or upstream, stay out (0.14.7)',()=>{
+ let n=0;for(const [f,many] of [['biomes',1],['collection',2],['sonoran',2]]){const w=washWarnings(fs.readFileSync(new URL('../dist/'+f+'.js',import.meta.url),'utf8'));assert.equal(w.length,many,f+': '+w.join(' | '));for(const x of w)assert.ok(whole(x),f+': '+x);n+=w.length;}
+ assert.equal(n,5);
+ const one=washWarnings(fs.readFileSync(new URL('../dist/sonoran.js',import.meta.url),'utf8'))[0];for(const gone of [', even under a blue sky',' or upstream',' near or'])assert.ok(!whole(one.replace(gone,'')),'the check notices when this is missing: '+gone);
+});
+test('tide pool: a real visitor is told to leave the rocks alone, and nobody claims a share of the Cuyahoga’s pollution (0.14.7)',()=>{
+ const read=f=>fs.readFileSync(new URL('../dist/'+f+'.js',import.meta.url),'utf8'),t=read('tidepool'),lesson=x=>x.match(/lesson:'(Tide pools are small windows[^']*)'/)[1];
+ for(const l of [lesson(read('collection')),lesson(t)]){assert.match(l,/On a real visit[^.]*leave the rocks where they are\./);assert.doesNotMatch(l,/return every rock|much of it/);assert.match(l,/including factory waste and sewage/);}
+ assert.match(t,/'rocks-back':'[^']*At a real tide pool, do not move the rocks at all\.'/);
 });

@@ -9,6 +9,8 @@ GPT (Codex, GPT-6.2 Sol / xhigh). Source candidate `cb2b614214602f4b6c5352cc8275
 
 ## Tide Pool
 - [NPS, Rocky Intertidal Zone](https://www.nps.gov/cabr/learn/nature/tidepools.htm?lv=true) — low-water exposure, varied intertidal animals and protection of rocks/attached organisms. The real-world guidance is to leave rocks and organisms in place; the lesson's returning-overturned-rock activity is a teaching model. Review the DRAFT wording before release.
+- [NPS, Visit the Cabrillo tidepools](https://home.nps.gov/thingstodo/visit-the-cabrillo-tidepools.htm) — the rules for visitors: rocks stay where and how they lie, and attached animals are not pulled off. The card and the answer say so since 0.14.7; putting the overturned rock back is only in the game.
+- [NPS, The Cuyahoga, a National Heritage River](https://www.nps.gov/articles/000/cuyahoga-national-heritage-river.htm) and [NPS, The Cuyahoga River, for young readers](https://www.nps.gov/cuva/learn/kidsyouth/the-cuyahoga-river.htm) — factory waste and city sewage polluted the river. Neither gives a share, so the card says "including". (Read December 27, 2026, as search extracts, not the whole pages.)
 - [NOAA Sea Stewards Handbook](https://media.fisheries.noaa.gov/dam-migration/2019515_-_sea_stewards_handbook.pdf#page=8) — urban stormwater can transport pollutants.
 - [NPS, Kenai Fjords educator resource](https://www.nps.gov/common/uploads/teachers/lessonplans/KEFJ%20Temp%20RainForest%20Teacher%20Resource%20Forging-Connections-5084.pdf#page=48) — sea otters may forage in shallow coastal/intertidal habitats. The doll is stylized.
 
