@@ -1,5 +1,5 @@
 import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.14.7';
-import {routeTo} from './navigation.js?v=0.14.7';
+import {routeTo,walkable} from './navigation.js?v=0.14.7';
 import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.14.7';
 import {extraPlaces,buildExpansion} from './expansion.js?v=0.14.7';
 import {REGIONS,constrainPosition} from './regions.js?v=0.14.7';
@@ -124,7 +124,21 @@ export class EarthWorld{
  navigate(target){if(this.workshop?.busy)return;this.route=routeTo(this.playerPos,target,this.region).map(p=>new T.Vector3(p.x,0,p.z));this.destination=this.route.shift()||null;}
  activate(o){if(!o?.active()||o.region!==this.region||this.workshop?.busy)return;this.destination=null;this.route=[];this.pending=null;this.velocity.set(0,0,0);o.act?.();this.sync();}
  interact(){if(this.nearest)this.activate(this.nearest);}
- focus(id){const p=places.find(p=>p.id===id);if(!p||this.workshop?.busy)return;if(this.inside)this.leave();this.switchRegion(p.region||'park',{x:p.pos[0],z:p.pos[1]+3});}
+ focus(id){
+  const p=places.find(p=>p.id===id);if(!p||this.workshop?.busy)return;
+  if(this.inside)this.leave();
+  const region=p.region||'park',point={x:p.pos[0],z:p.pos[1]+3};
+  const target=this.progressTarget(id,region,point);
+  // Keep the original landing if the action is nearby; otherwise approach on dry ground.
+  if(target&&Math.hypot(target.position.x-point.x,target.position.z-point.z)>7.8){
+   const {x,z}=target.position;
+   for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,px=x+1.6*Math.sin(a),pz=z+1.6*Math.cos(a);
+    if(walkable(px,pz,region)){point.x=px;point.z=pz;break;}
+   }
+  }
+  this.switchRegion(region,point);
+ }
  switchRegion(region,point=REGIONS[region]?.spawn,persist=true){if(!REGIONS[region]||this.workshop?.busy)return;this.region=region;for(const [id,g] of Object.entries(this.regions))g.visible=!this.inside&&id===region;this.room.visible=this.inside;this.regions[region].add(this.player);this.playerPos.set(point.x,0,point.z);constrainPosition(region,this.playerPos);this.player.position.copy(this.playerPos);this.camTarget.copy(this.playerPos);this.keys.clear();this.stickInput=null;this.destination=null;this.route=[];this.pending=null;this.nearest=null;this.velocity.set(0,0,0);this.watch=false;this.careWatching=0;this.observing=0;this.lastPlace='';const s=this.events.state();s.position={region,x:this.playerPos.x,z:this.playerPos.z};if(s.barrow.attached){s.barrow.region=region;s.barrow.x=this.playerPos.x;s.barrow.z=this.playerPos.z;}if(!this.inside){this.scene.background.set(REGIONS[region].color);this.scene.fog.color.set(REGIONS[region].color);this.scene.fog.near=38;}this.updatePlace();if(persist)this.events.checkpoint?.();}
  restorePosition(){const p=this.events.state().position;this.workshop.busy=null;this.workshop.socket.rotation.set(0,0,0);this.workshop.socket.position.set(.4,.95,-.2);this.switchRegion(p.region,p,false);if(this.inside)this.roomReturn={region:p.region,point:{x:p.x,z:p.z}};}
  enter(){if(this.workshop?.busy)return;this.roomReturn={region:this.region,point:{x:this.playerPos.x,z:this.playerPos.z}};this.inside=true;Object.values(this.regions).forEach(g=>g.visible=false);this.room.visible=true;this.keys.clear();this.stickInput=null;this.destination=null;this.route=[];this.pending=null;this.velocity.set(0,0,0);this.scene.background.set('#d9d4be');this.scene.fog.near=50;this.sync();}
