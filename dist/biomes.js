@@ -1,5 +1,5 @@
 import {ball,box,cylinder,stick,ring,creature} from './creatures.js?v=0.14.7';
-import {ACTION_IDS} from './progress.js?v=0.14.7-dd728bc3f9fc';
+import {ACTION_IDS} from './progress.js?v=0.14.7-1186cd6d0b31';
 import {REGIONS} from './regions.js?v=0.14.7';
 const T=window.THREE;
 // 0.6: the planned desert and ice map sections, each reached by a real arch in Home Park.

@@ -184,6 +184,16 @@ export function writeProgress(storage,state,{blocked=false,backup=false,expected
   if([current,previous].some(s=>typeof s?.version==='number'&&s.version>5))
    throw Error('This collection was saved by a newer version of Living Earth. It has been kept in place. Reload this page to keep playing.');
  }
+ if(backup){
+  let current;try{current=JSON.parse(old);}catch{}
+  // A second selection of the same file must not rotate away the real undo copy.
+  let normalized;
+  try{normalized=JSON.stringify(validateSave(current));}catch{/* retain the exact unreadable bytes below */}
+  if(normalized===text){
+   if(old!==text)storage.setItem(SAVE_KEY,text);
+   return next;
+  }
+ }
  if(!backup||old===null){storage.setItem(SAVE_KEY,text);return next;}
  const undo=storage.getItem(PREVIOUS_KEY);
  storage.setItem(PENDING,JSON.stringify({before:old,undo,after:text}));
