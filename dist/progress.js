@@ -34,7 +34,14 @@ export function validateSave(raw){
  if(raw.version>=4){s.tools=uniqueList(raw.tools,raw.version===4?['shovel','wateringcan']:Object.keys(TOOL_NAMES),'tools');if(raw.equipped!==null&&!s.tools.includes(raw.equipped))throw Error('The equipped tool is not owned.');s.equipped=raw.equipped;const p=raw.position,regions=raw.version===4?['park','wetland']:Object.keys(REGIONS);if(!p||!regions.includes(p.region)||!validPoint(p.region,p.x,p.z))throw Error('Invalid saved region or position.');s.position={region:p.region,x:p.x,z:p.z};const b=raw.barrow;if(!b||!regions.includes(b.region)||!validPoint(b.region,b.x,b.z,3)||!['empty','compost'].includes(b.load)||typeof b.attached!=='boolean'||b.attached&&(b.region!==p.region||s.equipped!==null))throw Error('Invalid wheelbarrow state.');s.barrow={region:b.region,x:b.x,z:b.z,load:b.load,attached:b.attached};}
  // The soil load follows the garden steps (0.8.3), so a merged or edited save can't strand the garden:
  // soil loaded but not yet delivered means a full barrow; soil not yet loaded, or already delivered (0.14.5), means an empty one.
- const g=s.tasks.garden||[];if(g.includes('deliver-compost'))s.barrow.load='empty';else if(!s.completed.includes('garden'))s.barrow.load=g.includes('load-compost')?'compost':'empty';
+ const g=s.tasks.garden||[];
+ if(!s.completed.includes('garden')&&g.length){
+  // A tool already acquired cannot require a second, unavailable pickup.
+  if(s.tools.includes('shovel')&&!g.includes('borrow-shovel'))g.unshift('borrow-shovel');
+  if(s.tools.includes('wateringcan')&&g.includes('plant-seedlings')&&!g.includes('borrow-can'))g.push('borrow-can');
+  if(ACTION_IDS.garden.every(id=>g.includes(id)))s.completed.push('garden');
+ }
+ if(g.includes('deliver-compost'))s.barrow.load='empty';else if(!s.completed.includes('garden'))s.barrow.load=g.includes('load-compost')?'compost':'empty';
  return s;
 }
 export const CORRUPT_KEY=SAVE_KEY+'-corrupt',PREVIOUS_KEY=SAVE_KEY+'-previous';
