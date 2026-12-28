@@ -4,8 +4,8 @@
    - A new page only replaces the kept one after every file it needs has been kept too, so old and new files are never mixed.
    - Only the game's own files are kept. Saves live in the page's own storage and are never read or changed here.
    - Other games on the same website share this browser's list of copies, so only this game's own is ever touched.
-   Nothing in this file has to change when the game does. */
-const CACHE = 'living-earth-offline-1', HOME = new URL('./', self.location).href;
+   Use a fresh namespace on worker replacement: an old client can still finish keep(). */
+const CACHE = 'living-earth-r5-offline-1', HOME = new URL('./', self.location).href;
 const ok = (res) => res && res.ok && !res.redirected;
 /* every file a page or script names: src/href in a page; "import ... from './x.js'" (beside the script) and './assets/...' (beside the page) in scripts */
 function named(text, base, isPage) {
