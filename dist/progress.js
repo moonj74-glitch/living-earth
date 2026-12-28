@@ -45,6 +45,111 @@ function readKey(storage,key,raw,migrated){let parsed;try{parsed=JSON.parse(raw)
  // A save from a newer version of the game is never replaced: this tab waits until it is reloaded.
  if(parsed&&typeof parsed==='object'&&typeof parsed.version==='number'&&parsed.version>5)return {state:fresh(),blocked:true,newer:true,migrated:false,revision:null};
  try{return {state:validateSave(parsed),blocked:false,migrated,revision:migrated?null:raw};}catch{return setAside(storage,raw,migrated?storage.getItem(SAVE_KEY):raw);}}
+// One shared transaction gate even when only some windows support Web Locks.
+// A localStorage replica can still lag when the next tab gets the lock.
+// Record a single transition in IDB to detect a tab still seeing its predecessor.
+let gate,tail=Promise.resolve(),owner=null,channel;
+// Keep a short reservation after an interactive write. Renew only by
+// entering another transaction. Yield on request, exit or expiry.
+function yieldWriter(){
+ const held=owner;if(!held)return;
+ owner=null;clearTimeout(held.timer);
+ try{
+  const store=held.db.transaction('gate','readwrite').objectStore('gate');
+  store.get(1).onsuccess=e=>{
+   if(e.target.result?.id!==held.id)return;
+   store.put(null,1);
+   if(held.change)store.put(held.change,0);
+  };
+ }catch{/* the reservation expires if this window cannot finish yielding */}
+}
+function transactionGate(operation,warm,attempt=0){
+ if(!globalThis.indexedDB){
+  if(globalThis.navigator?.locks?.request)return operation();
+  throw Error('Save unavailable. Export your collection in Settings.');
+ }
+ if(!gate)gate=new Promise((resolve,reject)=>{
+  const request=indexedDB.open(SAVE_KEY+'-coordination',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('gate');
+  request.onerror=()=>reject(request.error);
+  request.onblocked=()=>reject(Error('Save unavailable. Export your collection in Settings.'));
+  request.onsuccess=()=>{
+   const db=request.result;
+   db.onversionchange=()=>{db.close();gate=null;};
+   db.onclose=()=>{gate=null;};
+   resolve(db);
+  };
+ }).catch(e=>{gate=null;throw e;});
+ return gate.then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction('gate','readwrite');
+  let result,failure,ran=false,retry=false,grant;
+  const store=tx.objectStore('gate');
+  const reservation=store.get(1);
+  store.get(0).onsuccess=e=>{
+   if(reservation.result?.until>Date.now()){
+    retry=true;channel?.postMessage('yield');return;
+   }
+   const last=e.target.result;
+   let before;
+   try{before=localStorage.getItem(SAVE_KEY);}catch{/* let the caller handle unavailable storage */}
+   if(last&&before===last.before&&before!==last.after&&Date.now()-last.at<10000){
+    retry=true;return;
+   }
+   ran=true;
+   try{result=operation();}catch(e){failure=e;}
+   if(warm&&channel&&!failure&&globalThis.crypto?.randomUUID&&document.visibilityState!=='hidden'){
+    grant={id:crypto.randomUUID(),until:Date.now()+4000};
+    store.put(grant,1);
+   }
+   if(before!==undefined)try{
+    const after=localStorage.getItem(SAVE_KEY);
+    if(before!==after)store.put({before,after,at:Date.now()},0);
+   }catch{/* localStorage failure is handled at the write boundary */}
+  };
+  tx.oncomplete=tx.onabort=()=>{
+   if(retry){
+    if(attempt<55)setTimeout(()=>resolve(transactionGate(operation,warm,attempt+1)),Math.min(100,8*(attempt+1)));
+    else{const err=Error('Another tab changed this collection. Reload or export this session before trying again.');err.code='save-conflict';reject(err);}
+   }else if(failure)reject(failure);
+   else if(ran){
+    if(grant&&tx.error===null){
+     owner={...grant,db,timer:setTimeout(yieldWriter,2900)};
+    }
+    resolve(result);
+   }
+   else reject(tx.error||Error('Save unavailable. Export your collection in Settings.'));
+  };
+ }));
+}
+export function withSaveLock(operation,warm=false){
+ if(!channel&&typeof BroadcastChannel!=='undefined'&&typeof window!=='undefined'){
+  try{
+   channel=new BroadcastChannel(SAVE_KEY+'-writer');
+   channel.onmessage=yieldWriter;
+   window.addEventListener('pagehide',()=>queueMicrotask(yieldWriter));
+  }catch{/* use the normal per-operation transaction */}
+ }
+ if(owner&&Date.now()<owner.until-1000){
+  try{
+   const before=localStorage.getItem(SAVE_KEY),result=operation();
+   const after=localStorage.getItem(SAVE_KEY);
+   if(before!==after)owner.change={before,after,at:Date.now()};
+   return Promise.resolve(result);
+  }catch(e){return Promise.reject(e);}
+ }
+ yieldWriter();
+ const run=()=>{
+  // An earlier queued callback in this tab may have obtained the reservation.
+  if(owner&&Date.now()<owner.until-1000)return withSaveLock(operation,warm);
+  yieldWriter();
+  return globalThis.navigator?.locks?.request
+   ?navigator.locks.request(SAVE_KEY,()=>transactionGate(operation,warm))
+   :transactionGate(operation,warm);
+ };
+ const pending=tail.then(run);
+ tail=pending.catch(()=>{});
+ return pending;
+}
 export function readProgress(storage){let raw;try{if(!storage)throw Error('No storage.');raw=storage.getItem(SAVE_KEY);}catch{return {state:fresh(),blocked:false,unavailable:true,migrated:false,revision:null};}
  try{if(raw!==null)return readKey(storage,SAVE_KEY,raw,false);for(const key of [V4_KEY,LAST_KEY,PRIOR_KEY,LEGACY_KEY]){const old=storage.getItem(key);if(old!==null)return readKey(storage,key,old,true);}return {state:fresh(),blocked:false,migrated:false,revision:null};}catch{return {state:fresh(),blocked:true,migrated:false,revision:null};}}
 // The save kept before the last restore (written by writeProgress with backup), if it is still valid.
@@ -65,4 +170,16 @@ export function mergeProgress(mine,otherRaw){const me=validateSave(mine);if(othe
  out.tools=union(out.tools,me.tools);out.equipped=me.equipped;out.position={...me.position};out.barrow={...me.barrow};
  const theirs=out.settings;out.settings={...me.settings};for(const key of ['onboarded','celebrateSeen'])if(me.settings[key]||theirs[key])out.settings[key]=true;
  return validateSave(out);}
-export function importProgress(storage,text,expectedRaw){if(typeof text!=='string'||text.length>100000)throw Error('Choose a Living Earth JSON backup smaller than 100 KB.');const candidate=validateSave(JSON.parse(text));if(!storage)return candidate;writeProgress(storage,candidate,{backup:true,expectedRaw});return candidate;}
+export function importProgress(storage,text,expectedRaw){
+ if(typeof text!=='string'||text.length>100000)throw Error('Choose a Living Earth JSON backup smaller than 100 KB.');
+ const candidate=validateSave(JSON.parse(text));
+ // The UI can defer its ownership check until after the file read and validation.
+ // Older callers still pass the exact string (or null) directly.
+ if(typeof expectedRaw==='function'){
+  const guard=expectedRaw;
+  if(!storage){guard();return candidate;}
+  return withSaveLock(()=>writeProgress(storage,candidate,{backup:true,expectedRaw:guard()}),true);
+ }
+ if(!storage)return candidate;
+ return writeProgress(storage,candidate,{backup:true,expectedRaw});
+}

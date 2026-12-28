@@ -1,10 +1,10 @@
-import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.7';
+import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.7-5334ca5ed08a';
 import {species,historySource} from './data.js?v=0.14.7';
-import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress} from './progress.js?v=0.14.7';
+import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress,withSaveLock} from './progress.js?v=0.14.7-b478bee62b01';
 import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.14.7';
 import {expansionDetails} from './expansion.js?v=0.14.7';
-import {fieldDetails} from './workshop.js?v=0.14.7';
-import {biomeDetails} from './biomes.js?v=0.14.7';
+import {fieldDetails} from './workshop.js?v=0.14.7-af13e82d7b41';
+import {biomeDetails} from './biomes.js?v=0.14.7-9bee5ab7b827';
 import {nightskyDetails} from './nightsky.js?v=0.14.7';
 import {tidepoolDetails} from './tidepool.js?v=0.14.7';
 import {pollinatorDetails} from './pollinator.js?v=0.14.7';
@@ -19,7 +19,26 @@ let storage;try{storage=window.localStorage;}catch{}
 const EXPORT_KEY='living-earth-last-export';// Separate additive key: the save format itself is unchanged.
 const lastExport=()=>{try{return Number(storage?.getItem(EXPORT_KEY))||0;}catch{return 0;}};
 try{navigator.storage?.persist?.().catch(()=>{});}catch{}
-const loaded=readProgress(storage),noStorage=!storage||!!loaded.unavailable;let state=loaded.state,blocked=loaded.blocked,revision=loaded.revision,world,selected=null,place=places[0],toastTimer,rewardTimer,panelFocus=null,audio;
+// A navigation can terminate a pending lock request. Only this same tab's
+// immediate reload may replay its checkpoint, never over a different revision.
+const reloadKey=SAVE_KEY+'-reload';
+function loadSession(){
+ const result=readProgress(storage);
+ try{
+  const raw=sessionStorage.getItem(reloadKey);
+  if(!raw)return result;
+  sessionStorage.setItem(reloadKey,'');
+  if(result.blocked||result.unavailable||result.recovered||
+     performance.getEntriesByType('navigation')[0]?.type!=='reload')return result;
+  const pending=JSON.parse(raw);
+  if(pending.base!==result.revision)return result;
+  const recovered=writeProgress(storage,pending.value,{expectedRaw:pending.base});
+  result.state=recovered;result.revision=JSON.stringify(recovered);
+ }catch{/* A refused checkpoint must not replace a readable collection. */}
+ return result;
+}
+const loaded=storage?await withSaveLock(loadSession).catch(()=>({state:fresh(),unavailable:true,revision:null,blocked:false})):readProgress(null);
+const noStorage=!storage||!!loaded.unavailable;let state=loaded.state,blocked=loaded.blocked,revision=loaded.revision,world,selected=null,place=places[0],toastTimer,rewardTimer,panelFocus=null,audio;
 const done=id=>state.completed.includes(id),steps=id=>state.tasks[id]||[],collected=id=>state.dolls.includes(id);
 const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const toSpecies=Object.fromEntries(Object.entries(CATALOG).filter(([,c])=>c.species).map(([id,c])=>[id,c.species]));
@@ -46,14 +65,32 @@ window.addEventListener('pointerup',unlockAudio,true);window.addEventListener('k
 // Let the phone rest the sound hardware when the page goes away; the next tap or key wakes it again.
 function quietAudio(){try{if(audio&&audio.state==='running')audio.suspend();}catch{}}
 let conflict=false;
-function saveConflict(){blocked=true;conflict=true;$('saveStatus').textContent='Another tab changed progress';$('backupNudge').hidden=true;$('conflictNotice').hidden=false;syncGuide();toast('Another tab changed this collection. Choose Keep both to combine them, or export this session.');}
+function saveConflict(){blocked=true;conflict=true;if($('chooseImport'))$('chooseImport').disabled=true;if($('restorePrevious'))$('restorePrevious').disabled=true;$('saveStatus').textContent='Another tab changed progress';$('backupNudge').hidden=true;$('conflictNotice').hidden=false;syncGuide();toast('Another tab changed this collection. Choose Keep both to combine them, or export this session.');}
 // One-tap recovery (0.8.2): combine this tab with the saved collection so neither tab's progress is lost.
-function keepBoth(quiet=false){if(!conflict||noStorage)return false;try{const raw=storage.getItem(SAVE_KEY),saved=writeProgress(storage,mergeProgress(state,raw),{expectedRaw:raw});state=saved;revision=JSON.stringify(saved);blocked=false;conflict=false;$('conflictNotice').hidden=true;$('saveStatus').textContent='Saved locally';if(quiet)return true;if(world&&world.moisture===0&&steps('fungi').includes('water'))world.moisture=1;if(selected&&!collected(selected))selected=null;update();toast('Both tabs’ progress is kept together now.');return true;}catch{if(!quiet)toast('This tab’s progress is still here. Export it in Settings to keep it safe.');return false;}}
+async function keepBoth(){
+ try{return await withSaveLock(mergeLocked,true);}catch(e){saveFailure(e);return false;}
+}
+function mergeLocked(){if(!conflict||noStorage)return false;try{const raw=storage.getItem(SAVE_KEY),saved=writeProgress(storage,mergeProgress(state,raw),{expectedRaw:raw});state=saved;revision=JSON.stringify(saved);blocked=false;conflict=false;$('conflictNotice').hidden=true;$('saveStatus').textContent='Saved locally';saveWarned=false;if(world&&world.moisture===0&&steps('fungi').includes('water'))world.moisture=1;if(selected&&!collected(selected))selected=null;update();toast('Both tabs’ progress is kept together now.');return true;}catch{toast('This tab’s progress is still here. Export it in Settings to keep it safe.');return false;}}
 $('conflictKeepBoth').onclick=()=>{keepBoth();$('world').focus();};
+function saveFailure(e){
+ if(e.code==='save-conflict')saveConflict();
+ else{$('saveStatus').textContent='Progress needs a backup';if(!saveWarned){saveWarned=true;toast(e.message||'Save unavailable. Export your collection in Settings.');}}
+ return false;
+}
+let saving=0;
 function save(){
+ if(blocked||noStorage)return Promise.resolve(false);
+ const ticket=++saving,status=$('saveStatus');
+ status.setAttribute('aria-busy','true');
+ if(status.textContent==='Saved locally')status.textContent='';
+ return withSaveLock(saveLocked,true).catch(saveFailure).finally(()=>{
+  if(ticket===saving)status.removeAttribute('aria-busy');
+ });
+}
+function saveLocked(){
  if(blocked||noStorage)return false;
  try{const saved=writeProgress(storage,state,{expectedRaw:revision});revision=JSON.stringify(saved);saveWarned=false;$('saveStatus').textContent='Saved locally';return true;}
- catch(e){if(e.code==='save-conflict')saveConflict();else{$('saveStatus').textContent='Progress needs a backup';if(!saveWarned){saveWarned=true;toast(e.message||'Save unavailable. Export your collection in Settings.');}}return false;}
+ catch(e){return saveFailure(e);}
 }
 function update(){
  syncGuide();$('dollCount').textContent=state.dolls.length+'/'+IDS.length;$('cardCount').textContent=state.dolls.length;$('mapChoices').innerHTML=mapSummary()+`<button type="button" id="journalChoice" class="journal-choice">Find my next discovery<small>Field journal · ${state.completed.length} of ${IDS.length} places helped</small></button>`+places.map(p=>`<button type="button" data-place="${p.id}">${escape(p.name)}<small>${REGIONS[p.region||'park'].name} · ${p.id==='commons'?'Your cottage & the park':collected(p.id)?'Collectible found':done(p.id)?'A collectible is waiting':'A little help makes a difference'}</small></button>`).join('');
@@ -123,6 +160,7 @@ function placeDoll(index){if(!selected||!collected(selected))return;try{placeCol
 $('pocketDoll').onclick=()=>{if(!selected)return;pocketCollectible(state,selected);save();world.sync();drawTray();toast(dollNames[selected]+' is in your pocket.');};
 $('rotateDoll').onclick=()=>{if(!selected||!state.placements.includes(selected))return;state.rotations[selected]=((state.rotations[selected]||0)+Math.PI/4)%(Math.PI*2);save();world.sync();};
 $('inspectDoll').onclick=()=>selected&&showCard(selected);$('leaveCottage').onclick=leaveCottage;$('collectionButton').onclick=()=>!world?showSettings():world.inside?leaveCottage():enterCottage();$('interact').onclick=()=>{world.interact();$('world').focus();};
+let importTicket=0;
 function openPanel(kicker,title,html){closeMap();panelFocus=document.activeElement;if(world){world.paused=true;world.keys.clear();world.velocity.set(0,0,0);world.stickInput=null;}$('panelKicker').textContent=kicker;$('panelTitle').textContent=title;$('panelBody').innerHTML=html;$('panelBackdrop').hidden=false;setInert(true);$('panelClose').focus();}
 // While a panel is open the rest of the page is inert, so Tab and screen readers stay in the dialog.
 function setInert(on){for(const el of document.body.children)if(!['panelBackdrop','toast'].includes(el.id)&&el.tagName!=='SCRIPT')el.inert=on;}
@@ -163,10 +201,56 @@ const osReduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 function restored(next){state=next;revision=JSON.stringify(next);blocked=false;conflict=false;saveWarned=false;$('conflictNotice').hidden=true;selected=null;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent=noStorage?'Progress needs a backup':'Saved locally';}
 const keptCorrupt=()=>{try{return storage?.getItem(CORRUPT_KEY)??null;}catch{return null;}};
 function exportText(text,name){const b=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function restoreGuard(ticket){
+ const reviewed=revision;
+ return ()=>{
+  if(conflict||revision!==reviewed)throw Error('Another tab changed this collection. Reload or export this session before trying again.');
+  if(loaded.newer)throw Error('This collection was saved by a newer version of Living Earth. It has been kept in place. Reload this page to keep playing.');
+  if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');
+  return revision;
+ };
+}
+function restoreError(err,ticket){
+ if(ticket!==importTicket||$('panelBackdrop').hidden)return;
+ if(err.code==='save-conflict')saveConflict();
+ $('importMessage').textContent=err.message||'This backup could not be read. Your collection is unchanged.';
+}
 function showSettings(){const previous=noStorage?null:readPrevious(storage),corrupt=noStorage?null:keptCorrupt();openPanel('MAKE YOURSELF AT HOME','Settings & backups',`${noStorage?'<div class="notice">This browser isn’t saving progress here. Use Export backup to keep your collection.</div>':conflict?'<div class="notice">Another tab changed this collection. Choose Keep both to combine both tabs here, or export this session.</div><div class="backup-actions"><button id="settingsKeepBoth" class="primary">Keep both</button></div>':blocked?(loaded.newer?'<div class="notice">This collection was saved by a newer version of Living Earth. It has been kept in place. Reload this page to keep playing.</div>':'<div class="notice">Existing progress could not be safely loaded, or another tab changed it. It has been kept in place. You can export this session or restore a valid backup.</div>'):''}${corrupt!==null?'<div class="notice">An old save couldn’t be read, so a fresh collection started. Your old save is kept safe in this browser. Export it to keep a copy.</div><div class="backup-actions"><button id="exportCorrupt" class="secondary">Export old save</button></div>':''}<label class="settings-row">Soft interaction sounds<input type="checkbox" id="soundSetting" ${state.settings.sound?'checked':''}></label><label class="settings-row">Reduce motion${osReduced()?'<small> · on in your device settings</small>':''}<input type="checkbox" id="motionSetting" ${state.settings.reducedMotion||osReduced()?'checked':''} ${osReduced()?'disabled':''}></label><h3>Keep your collection</h3><p>Progress saves in this browser. Export a backup to carry your collection, shelf arrangement, tools, wheelbarrow, and habitat progress with you.</p><div class="backup-actions"><button id="exportSave" class="primary">Export backup</button><button id="chooseImport" class="secondary">Restore backup</button><input id="importSave" type="file" accept="application/json,.json" hidden></div>${previous!==null?'<p>Your collection from before your last restore is kept too. Restoring it swaps the two, so you can switch back.</p><div class="backup-actions"><button id="restorePrevious" class="secondary">Restore previous save</button></div>':''}<p id="importMessage" role="status"></p><h3>Playing</h3><p>Use WASD or arrow keys to walk. Tap the ground to walk there. Approach a creature or object and press E, or tap its label. On touch screens, use the thumbstick. Not sure where to go? Choose Hint. Keyboard shortcuts: G field guide, C collector cards, M map, H hint.</p><p>Borrow tools at the garden shed. Choose a tool from your toolbelt; select it again to put it away. Walk to push a wheelbarrow, then use Park to let go. Follow the Wetlands arch near the museum, the Desert Wash arch west of the meadow, or the Sea Ice Edge arch east of the pond to enter another map section. Borrow binoculars at the desert ranger station to watch wildlife from a distance.</p><p>There is no time limit. Photos and reading are optional. Collect your little thank-you after helping each habitat, then arrange your dolls in the cottage. Come back later to the Garden Workshop, Wetlands, Desert Wash and Sea Ice Edge to see what your help changed.</p><p class="photo-credit">Living Earth · Little Wonders · 3D playtest 0.14.2<br>Original 3D illustrations. Real photograph credits appear in the field guide. Three.js is used under its MIT license.</p>`);
- if(conflict)$('settingsKeepBoth').onclick=()=>{if(keepBoth())showSettings();};$('soundSetting').onchange=e=>{state.settings.sound=e.target.checked;save();unlockAudio();};$('motionSetting').onchange=e=>{state.settings.reducedMotion=e.target.checked;save();};$('exportSave').onclick=exportBackup;$('chooseImport').onclick=()=>$('importSave').click();$('importSave').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100000)throw Error('Choose a Living Earth backup smaller than 100 KB.');const expected=noStorage?null:storage.getItem(SAVE_KEY);restored(importProgress(noStorage?null:storage,await file.text(),expected));$('importMessage').textContent='Your collection and shelf arrangement have been restored.';toast('Welcome back, little wonders.');}catch(err){$('importMessage').textContent=err.message||'This backup could not be read. Your collection is unchanged.';}e.target.value='';};
+ if(conflict)$('settingsKeepBoth').onclick=async()=>{const token=importTicket;if(await keepBoth()&&token===importTicket)showSettings();};
+ $('soundSetting').onchange=e=>{state.settings.sound=e.target.checked;save();unlockAudio();};
+ $('motionSetting').onchange=e=>{state.settings.reducedMotion=e.target.checked;save();};
+ $('exportSave').onclick=exportBackup;
+ $('chooseImport').disabled=blocked;
+ $('chooseImport').onclick=()=>$('importSave').click();
+ $('importSave').onchange=async e=>{
+  const input=e.target,file=input.files[0];if(!file)return;
+  const ticket=++importTicket,expected=restoreGuard(ticket);
+  $('importMessage').textContent='';
+  try{
+   if(file.size>100000)throw Error('Choose a Living Earth backup smaller than 100 KB.');
+   restored(await importProgress(noStorage?null:storage,await file.text(),expected));
+   if(ticket!==importTicket)return;
+   $('importMessage').textContent='Your collection and shelf arrangement have been restored.';
+   toast('Welcome back, little wonders.');
+  }catch(err){restoreError(err,ticket);}
+  finally{if(ticket===importTicket)input.value='';}
+ };
  if($('exportCorrupt'))$('exportCorrupt').onclick=()=>{const raw=keptCorrupt();if(raw!==null){exportText(raw,'Living-Earth-Old-Save.json');toast('Your old save has been exported.');}};
- if($('restorePrevious'))$('restorePrevious').onclick=()=>{try{const raw=readPrevious(storage);if(raw===null)throw Error('The previous save is no longer available. Your collection is unchanged.');restored(importProgress(storage,raw,storage.getItem(SAVE_KEY)));toast('Your previous save is back. Restore previous save again to switch back.');showSettings();}catch(err){$('importMessage').textContent=err.message||'The previous save could not be restored. Your collection is unchanged.';}};}
+ if($('restorePrevious')){
+  $('restorePrevious').disabled=blocked;
+  $('restorePrevious').onclick=async()=>{
+   const ticket=++importTicket;
+   try{
+    const raw=readPrevious(storage);
+    if(raw===null)throw Error('The previous save is no longer available. Your collection is unchanged.');
+    restored(await importProgress(storage,raw,restoreGuard(ticket)));
+    if(ticket!==importTicket)return;
+    toast('Your previous save is back. Restore previous save again to switch back.');
+    showSettings();
+   }catch(err){restoreError(err,ticket);}
+  };
+ }
+}
 $('settingsButton').onclick=showSettings;$('recoveryBackups').onclick=showSettings;$('webglRetry').onclick=()=>location.reload();
 document.querySelector('.wordmark').onclick=e=>{e.preventDefault();if(!world){showSettings();return;}if(world.workshop.busy){toast('Finish this action first.');return;}if(world.inside)leaveCottage();world.focus('commons');};
 // First visit (0.8.2): glowing dots lead a brand-new explorer to the monarch until their first helping action.
@@ -186,15 +270,35 @@ function inputWording(){const touch=!!coarse?.matches,kbd=$('interact').querySel
 inputWording();coarse?.addEventListener?.('change',inputWording);
 // Shortcuts: G field guide, C collector cards, M map, H hint. S stays a walking key.
 window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('panelBackdrop').hidden||e.target?.matches?.('input,textarea,select'))return;const k=(e.key||'').toLowerCase();if(k==='g')showGuide();else if(k==='c')showCards();else if(k==='m')$('mapToggle').onclick();else if(k==='h')showHint();});
-window.addEventListener('storage',e=>{if((e.key===SAVE_KEY||e.key===null)&&e.newValue!==revision&&!blocked)saveConflict();});
-window.addEventListener('pagehide',()=>{if(conflict)keepBoth(true);else if(world&&!blocked)save();quietAudio();});
+window.addEventListener('storage',e=>{
+ if((e.key===SAVE_KEY||e.key===null)&&e.newValue!==revision&&!blocked){
+  try{if(storage.getItem(SAVE_KEY)===revision)return;}catch{}
+  saveConflict();
+ }
+});
+window.addEventListener('pagehide',()=>{
+ if(world&&!blocked&&!noStorage){
+  save();
+  try{
+   if(revision!==JSON.stringify(state))sessionStorage.setItem(reloadKey,JSON.stringify({base:revision,value:state}));
+  }catch{/* best effort if private storage is unavailable */}
+ }
+ quietAudio();
+});
 // Phones may close a background tab without pagehide, so also save when the page is hidden.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&world&&!blocked)save();});
 try{
  world=new EarthWorld($('world'),{state:()=>state,done,steps,collected,selected:()=>selected,action,collect,borrowTool,checkpoint:()=>{save();updateToolbelt();},message:toast,enterCottage,placeDoll,water:n=>{if(n===1){action('fungi','water');toast('Moist wood: little mushrooms begin to grow.');}else if(n===2)toast('Waterlogged wood changes the conditions. Use the can again to drain it.');else toast('The excess water has drained. Add a little water again.');updateObjective();},observe:p=>updateObjective(p),nearest,place:p=>{place=p;$('placeNumber').textContent=(REGIONS[p.region||'park'].name===p.name?p.name:REGIONS[p.region||'park'].name+' · '+p.name).toUpperCase();$('placeTitle').textContent=p.title;$('placeDescription').textContent=p.description;updateObjective();}});
+ if(!blocked&&!noStorage)await withSaveLock(()=>{},true).catch(saveFailure);
  $('placeTitle').style.whiteSpace='pre-line';$('placeDescription').style.whiteSpace='pre-line';update();$('loading').hidden=true;$('world').focus();if(loaded.migrated){save();toast('Your collection is here.');}if(noStorage){$('saveStatus').textContent='Not saving in this browser';toast('This browser isn’t saving progress. Use Export in Settings to keep your collection.');}else if(blocked&&loaded.newer){$('saveStatus').textContent='Saved by a newer version';toast('This collection was saved by a newer version of Living Earth. Reload this page to keep playing.');}else if(blocked){$('saveStatus').textContent='Progress needs recovery';toast('Saved progress has been kept in place. Open Settings to recover it.');}else if(loaded.recovered){$('saveStatus').textContent='New collection started';toast('Your old save couldn’t be read, so a fresh collection has started. The old save is kept safe in Settings.');}
  // If the phone takes the 3D canvas back, save and offer a reload instead of a blank screen.
- $('world').addEventListener('webglcontextlost',()=>{const kept=save();$('webglError').querySelector('h1').textContent='Your 3D park paused.';$('webglError').querySelector('p').textContent=kept?'This device needed its memory back. Your progress is saved in this browser. Tap Try again to reload.':'This device needed its memory back. What you did since the last save is NOT saved in this browser. Open the backups below and export your collection before you tap Try again.';$('webglError').hidden=false;});
+ $('world').addEventListener('webglcontextlost',()=>{
+  const alert=$('webglError');alert.querySelector('h1').textContent='Your 3D park paused.';
+  const report=kept=>{alert.querySelector('p').textContent=kept?'This device needed its memory back. Your progress is saved in this browser. Tap Try again to reload.':'This device needed its memory back. What you did since the last save is NOT saved in this browser. Open the backups below and export your collection before you tap Try again.';};
+  let durable=false;
+  try{durable=!blocked&&revision!==null&&revision===storage.getItem(SAVE_KEY)&&revision===JSON.stringify(state);}catch{}
+  report(durable);$('webglError').hidden=false;save().then(report);
+ });
 }catch(error){console.error(error);$('loading').hidden=true;$('webglError').hidden=false;update();if(noStorage){$('saveStatus').textContent='Not saving in this browser';toast('This browser isn’t saving progress. Use Export in Settings to keep your collection.');}}
 /* Offline play: after one visit the game opens without a connection (sw.js; saves are not touched). Only on a website; on this
    computer's own address only when a test asks, so files being worked on are never answered from a kept copy. */
