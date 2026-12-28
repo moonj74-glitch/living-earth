@@ -18,5 +18,14 @@
 <div id="toast" role="status" aria-live="polite"></div><p id="srStatus" class="sr-only" aria-live="polite"></p>
 <div id="panelBackdrop" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><button id="panelClose" class="icon-button close" aria-label="Close panel">×</button><small id="panelKicker"></small><h2 id="panelTitle"></h2><div id="panelBody"></div></section></div>
 <div id="webglError" hidden><h1>Your 3D park couldn’t open.</h1><p>Try a browser with WebGL enabled, such as Chrome or Safari. Your saved progress is still in place.</p><button id="webglRetry" type="button">Try again</button> <button id="recoveryBackups">Open collection backups</button></div>
-<script src="./vendor/three.min.js?v=r158"></script><script type="module" src="./game.js?v=0.14.7-8304644a6241"></script>
+<script>
+function failedStart(){
+ const box=document.getElementById('webglError'),retry=document.getElementById('webglRetry');
+ for(const el of document.body.children)if(el!==box&&el.tagName!=='SCRIPT')el.hidden=true;
+ box.hidden=false;box.querySelector('p').hidden=true;
+ document.getElementById('recoveryBackups').hidden=true;
+ retry.onclick=()=>location.reload();retry.focus();
+}
+</script>
+<script src="./vendor/three.min.js?v=r158"></script><script type="module" src="./game.js?v=0.14.7-b1b8c90a0abf" onerror="failedStart()"></script>
 </body></html>

@@ -338,7 +338,8 @@ window.addEventListener('pagehide',()=>{
 });
 // Phones may close a background tab without pagehide, so also save when the page is hidden.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&world&&!blocked)save();});
-try{
+if(!getComputedStyle(document.documentElement).getPropertyValue('--cream'))window.failedStart();
+else try{
  world=new EarthWorld($('world'),{state:()=>state,done,steps,collected,selected:()=>selected,action,collect,borrowTool,checkpoint:()=>{save();updateToolbelt();},message:toast,enterCottage,placeDoll,water:n=>{if(n===1){action('fungi','water');toast('Moist wood: little mushrooms begin to grow.');}else if(n===2)toast('Waterlogged wood changes the conditions. Use the can again to drain it.');else toast('The excess water has drained. Add a little water again.');save();updateObjective();},observe:p=>updateObjective(p),nearest,place:p=>{place=p;$('placeNumber').textContent=(REGIONS[p.region||'park'].name===p.name?p.name:REGIONS[p.region||'park'].name+' · '+p.name).toUpperCase();$('placeTitle').textContent=p.title;$('placeDescription').textContent=p.description;updateObjective();}});
  world.moisture=currentMoisture();
  if(!blocked&&!noStorage)await withSaveLock(()=>{},true).catch(saveFailure);
