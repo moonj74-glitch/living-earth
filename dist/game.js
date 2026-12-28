@@ -193,8 +193,35 @@ $('inspectDoll').onclick=()=>selected&&showCard(selected);$('leaveCottage').oncl
 let importTicket=0;
 function openPanel(kicker,title,html){importTicket++;closeMap();panelFocus=document.activeElement;if(world){world.paused=true;world.keys.clear();world.velocity.set(0,0,0);world.stickInput=null;}$('panelKicker').textContent=kicker;$('panelTitle').textContent=title;$('panelBody').innerHTML=html;$('panelBackdrop').hidden=false;setInert(true);$('panelClose').focus();}
 // While a panel is open the rest of the page is inert, so Tab and screen readers stay in the dialog.
-function setInert(on){for(const el of document.body.children)if(!['panelBackdrop','toast'].includes(el.id)&&el.tagName!=='SCRIPT')el.inert=on;}
-function closePanel(){importTicket++;$('panelBackdrop').hidden=true;setInert(false);if(world){world.paused=false;(world.inside&&panelFocus?.isConnected&&!panelFocus.hidden?panelFocus:world.canvas).focus();}}
+function setInert(on){
+ const recovering=!$('webglError').hidden;
+ for(const el of document.body.children){
+  if(['panelBackdrop','toast'].includes(el.id)||el.tagName==='SCRIPT')continue;
+  el.inert=on||(recovering&&el.id!=='webglError');
+ }
+}
+function showRecovery(){
+ if(world){
+  world.paused=true;world.keys.clear();world.stickInput=null;world.velocity.set(0,0,0);
+  world.destination=null;world.pending=null;world.route=[];
+ }
+ closeMap();$('webglError').hidden=false;
+ if(!$('panelBackdrop').hidden){closePanel();return;}
+ setInert(false);$('webglRetry').focus();
+}
+function closePanel(){
+ importTicket++;$('panelBackdrop').hidden=true;setInert(false);
+ if(!$('webglError').hidden){
+  (panelFocus&&$('webglError').contains(panelFocus)?panelFocus:$('recoveryBackups')).focus();
+  return;
+ }
+ if(world){
+  world.paused=false;
+  const opener=panelFocus?.isConnected&&panelFocus.getClientRects().length&&!panelFocus.disabled;
+  const direct=false;
+  (opener&&(world.inside||direct)?panelFocus:world.canvas).focus();
+ }
+}
 // 0.8 finale (LE SETUPv19): once all 16 activities are complete, an optional, replayable thank-you. Reads progress only.
 function celebrate(){const left=IDS.filter(id=>!collected(id)).length,motion=!state.settings.reducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  openPanel('YOUR JOURNEY','Thank you, explorer',`<div class="celebration${motion?' moving':''}" aria-hidden="true">${['#e0795a','#f2c94c','#8fb7a0','#c98bd6','#7fb3d5'].map((c,i)=>`<span style="--c:${c};--i:${i}"></span>`).join('').repeat(3)}</div><p>You watched quietly, planted, cleaned up, measured and made room for wild things in every place on the map. Each little wonder on your shelves marks a choice you made with care.</p><p>Real habitats need care like this again and again, and real research needs patient measuring. Thank you for practicing both here.</p>${left?`<p>${left===1?'One thank-you is':left+' thank-yous are'} still waiting where you left ${left===1?'it':'them'}.</p>`:''}<button id="celebrateDone" class="primary">Back to my shelves</button>`);
@@ -320,7 +347,7 @@ const coarse=window.matchMedia?.('(pointer: coarse)'),KEY_HINT=$('controlsHint')
 function inputWording(){const touch=!!coarse?.matches,kbd=$('interact').querySelector('kbd');if(kbd){kbd.textContent=touch?'☝':'E';kbd.setAttribute('aria-hidden',String(touch));}$('controlsHint').innerHTML=touch?'Tap the ground to walk <i>·</i> tap a glowing label to help':KEY_HINT;$('guideTipText').textContent=touch?'Follow the glowing dots to the monarch. Tap the ground to walk there.':'Follow the glowing dots to the monarch. Walk with W A S D or the arrows, or click the ground.';}
 inputWording();coarse?.addEventListener?.('change',inputWording);
 // Shortcuts: G field guide, C collector cards, M map, H hint. S stays a walking key.
-window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('panelBackdrop').hidden||e.target?.matches?.('input,textarea,select'))return;const k=(e.key||'').toLowerCase();if(k==='g')showGuide();else if(k==='c')showCards();else if(k==='m')$('mapToggle').onclick();else if(k==='h')showHint();});
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('panelBackdrop').hidden||e.target?.matches?.('input,textarea,select'))return;const k=(e.key||'').toLowerCase();if(!$('webglError').hidden&&k!=='g'&&k!=='c')return;if(k==='g')showGuide();else if(k==='c')showCards();else if(k==='m')$('mapToggle').onclick();else if(k==='h')showHint();});
 window.addEventListener('storage',e=>{
  if((e.key===SAVE_KEY||e.key===null)&&e.newValue!==revision&&!blocked){
   try{if(storage.getItem(SAVE_KEY)===revision)return;}catch{}
@@ -350,9 +377,9 @@ else try{
   const report=kept=>{alert.querySelector('p').textContent=kept?'This device needed its memory back. Your progress is saved in this browser. Tap Try again to reload.':'This device needed its memory back. What you did since the last save is NOT saved in this browser. Open the backups below and export your collection before you tap Try again.';};
   let durable=false;
   try{durable=!blocked&&revision!==null&&revision===storage.getItem(SAVE_KEY)&&revision===JSON.stringify(state);}catch{}
-  report(durable);$('webglError').hidden=false;save().then(report);
+  report(durable);showRecovery();Promise.resolve(save()).then(report);
  });
-}catch(error){console.error(error);$('loading').hidden=true;$('webglError').hidden=false;update();if(noStorage){$('saveStatus').textContent='Not saving in this browser';toast('This browser isn’t saving progress. Use Export in Settings to keep your collection.');}}
+}catch(error){console.error(error);$('loading').hidden=true;showRecovery();update();if(noStorage){$('saveStatus').textContent='Not saving in this browser';toast('This browser isn’t saving progress. Use Export in Settings to keep your collection.');}}
 /* Offline play: after one visit the game opens without a connection (sw.js; saves are not touched). Only on a website; on this
    computer's own address only when a test asks, so files being worked on are never answered from a kept copy. */
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]offline-test/.test(location.search))))navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){/* offline play is an extra */}
