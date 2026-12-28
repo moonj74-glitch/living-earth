@@ -198,9 +198,15 @@ $('cardsButton').onclick=showCards;
 $('journalButton').onclick=showGuide;
 const osReduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // Shared by Restore backup and Restore previous save: show the restored collection everywhere.
-function restored(next){state=next;revision=JSON.stringify(next);blocked=false;conflict=false;saveWarned=false;$('conflictNotice').hidden=true;selected=null;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent=noStorage?'Progress needs a backup':'Saved locally';}
+function restored(next){state=next;revision=JSON.stringify(next);blocked=false;conflict=false;saveWarned=false;$('conflictNotice').hidden=true;selected=null;$('reward').hidden=true;$('backupNudge').hidden=true;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.hintTarget=null;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent=noStorage?'Progress needs a backup':'Saved locally';}
 const keptCorrupt=()=>{try{return storage?.getItem(CORRUPT_KEY)??null;}catch{return null;}};
 function exportText(text,name){const b=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function refreshSettings(focusId){
+ const top=$('panel').scrollTop;
+ showSettings();
+ $('panel').scrollTop=top;
+ $(focusId)?.focus({preventScroll:true});
+}
 function restoreGuard(ticket){
  const reviewed=revision;
  return ()=>{
@@ -233,6 +239,7 @@ function showSettings(){const previous=noStorage?null:readPrevious(storage),corr
    if(file.size>100000)throw Error('Choose a Living Earth backup smaller than 100 KB.');
    restored(await importProgress(noStorage?null:storage,await file.text(),expected));
    if(ticket!==importTicket)return;
+   refreshSettings('chooseImport');
    $('importMessage').textContent='Your collection and shelf arrangement have been restored.';
    toast('Welcome back, little wonders.');
   }catch(err){restoreError(err,ticket);}
@@ -249,7 +256,7 @@ function showSettings(){const previous=noStorage?null:readPrevious(storage),corr
     restored(await importProgress(storage,raw,restoreGuard(ticket)));
     if(ticket!==importTicket)return;
     toast('Your previous save is back. Restore previous save again to switch back.');
-    showSettings();
+    refreshSettings('restorePrevious');
    }catch(err){restoreError(err,ticket);}
   };
  }
