@@ -200,7 +200,7 @@ $('pocketDoll').onclick=()=>{if(!selected)return;pocketCollectible(state,selecte
 $('rotateDoll').onclick=()=>{if(!selected||!state.placements.includes(selected))return;state.rotations[selected]=((state.rotations[selected]||0)+Math.PI/4)%(Math.PI*2);save();world.sync();};
 $('inspectDoll').onclick=()=>selected&&showCard(selected);$('leaveCottage').onclick=leaveCottage;$('collectionButton').onclick=()=>!world?showSettings():world.inside?leaveCottage():enterCottage();$('interact').onclick=()=>{world.interact();$('world').focus();};
 let importTicket=0;
-function openPanel(kicker,title,html){importTicket++;closeMap();panelFocus=document.activeElement;if(world){world.paused=true;world.keys.clear();world.velocity.set(0,0,0);world.stickInput=null;}$('panelKicker').textContent=kicker;$('panelTitle').textContent=title;$('panelBody').innerHTML=html;$('panelBackdrop').hidden=false;setInert(true);$('panelClose').focus();}
+function openPanel(kicker,title,html){importTicket++;closeMap();if($('panelBackdrop').hidden)panelFocus=document.activeElement;if(world){world.paused=true;world.keys.clear();world.velocity.set(0,0,0);world.stickInput=null;}$('panelKicker').textContent=kicker;$('panelTitle').textContent=title;$('panelBody').innerHTML=html;$('panelBackdrop').hidden=false;setInert(true);$('panelClose').focus();}
 // While a panel is open the rest of the page is inert, so Tab and screen readers stay in the dialog.
 function setInert(on){
  const recovering=!$('webglError').hidden;
@@ -227,7 +227,7 @@ function closePanel(){
  if(world){
   world.paused=false;
   const opener=panelFocus?.isConnected&&panelFocus.getClientRects().length&&!panelFocus.disabled;
-  const direct=false;
+  const direct=panelFocus?.matches?.('#settingsButton,#cardsButton,#journalButton');
   (opener&&(world.inside||direct)?panelFocus:world.canvas).focus();
  }
 }
