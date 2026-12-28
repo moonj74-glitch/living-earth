@@ -150,16 +150,44 @@ export function withSaveLock(operation,warm=false){
  tail=pending.catch(()=>{});
  return pending;
 }
+// The active slot is the commit point. If interrupted before it changes,
+// restore the old undo slot; after it changes, keep the new pair.
+const PENDING=SAVE_KEY+'-pending-restore';
+function clearTemporary(storage,key){
+ if(storage.removeItem)storage.removeItem(key);
+ else storage.setItem(key,'');
+}
+function recoverPair(storage){
+ const text=storage.getItem(PENDING);if(!text)return;
+ const {before,undo,after}=JSON.parse(text);
+ if(typeof before!=='string'||typeof after!=='string'||!(undo===null||typeof undo==='string'))
+  throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');
+ const active=storage.getItem(SAVE_KEY),previous=storage.getItem(PREVIOUS_KEY);
+ if(active===before&&previous===before&&undo!==previous){
+  if(undo===null)clearTemporary(storage,PREVIOUS_KEY);else storage.setItem(PREVIOUS_KEY,undo);
+ }
+ clearTemporary(storage,PENDING);
+}
 export function readProgress(storage){let raw;try{if(!storage)throw Error('No storage.');raw=storage.getItem(SAVE_KEY);}catch{return {state:fresh(),blocked:false,unavailable:true,migrated:false,revision:null};}
+ try{recoverPair(storage);}catch{return {state:fresh(),blocked:true,migrated:false,revision:null};}
  try{if(raw!==null)return readKey(storage,SAVE_KEY,raw,false);for(const key of [V4_KEY,LAST_KEY,PRIOR_KEY,LEGACY_KEY]){const old=storage.getItem(key);if(old!==null)return readKey(storage,key,old,true);}return {state:fresh(),blocked:false,migrated:false,revision:null};}catch{return {state:fresh(),blocked:true,migrated:false,revision:null};}}
 // The save kept before the last restore (written by writeProgress with backup), if it is still valid.
 export function readPrevious(storage){try{const raw=storage.getItem(PREVIOUS_KEY);if(raw===null||raw.length>100000)return null;validateSave(JSON.parse(raw));return raw;}catch{return null;}}
 export function writeProgress(storage,state,{blocked=false,backup=false,expectedRaw}={}){if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');if(!storage)throw Error('Save unavailable. Export your collection in Settings.');const next=validateSave(state),text=JSON.stringify(next);
+ recoverPair(storage);
  const old=backup||expectedRaw!==undefined?storage.getItem(SAVE_KEY):null;
  if(expectedRaw!==undefined&&old!==expectedRaw){const error=Error('Another tab changed this collection. Reload or export this session before trying again.');error.code='save-conflict';throw error;}
- // The undo copy is replaced first; when the save itself is then refused, the undo copy from before goes back.
- const undo=backup&&old!==null,undoWas=undo?storage.getItem(PREVIOUS_KEY):null;if(undo)storage.setItem(PREVIOUS_KEY,old);
- try{storage.setItem(SAVE_KEY,text);}catch(error){if(undo)try{if(undoWas===null)storage.removeItem(PREVIOUS_KEY);else storage.setItem(PREVIOUS_KEY,undoWas);}catch{/* the collection itself is unchanged */}throw error;}
+ if(!backup||old===null){storage.setItem(SAVE_KEY,text);return next;}
+ const undo=storage.getItem(PREVIOUS_KEY);
+ storage.setItem(PENDING,JSON.stringify({before:old,undo,after:text}));
+ try{
+  storage.setItem(PREVIOUS_KEY,old);
+  storage.setItem(SAVE_KEY,text);
+ }catch(error){
+  try{recoverPair(storage);}catch{/* recover under the same gate on next open */}
+  throw error;
+ }
+ try{clearTemporary(storage,PENDING);}catch{/* committed; next open can finish cleanup */}
  return next;}
 // One-tap recovery after another tab saved: combine both tabs' progress. Nothing earned in either tab is dropped.
 // The saved copy keeps its shelf arrangement; dolls collected only in this tab wait in the pocket.
