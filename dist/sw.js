@@ -43,11 +43,19 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(cached(url.href).then((c) => c || fetch(req))); return;
   }
   if (url.pathname !== new URL(HOME).pathname && url.pathname !== new URL(HOME).pathname + 'index.html') return;
-  const net = fetch(req);
-  e.waitUntil(net.then((res) => (ok(res) ? keep(res.clone()) : null)).catch(() => {}));
+  // Do not send a new shell before its versioned dependency graph is available.
+  // Keep the previous snapshot on failed deployments and under the 3 s deadline.
+  const ready = fetch(req).then(async res => {
+    if (!ok(res)) return res.status >= 500 ? (await cached(HOME)) || res : res;
+    try { await keep(res.clone()); return res; }
+    catch { return (await cached(HOME)) || res; }
+  });
+  e.waitUntil(ready.then(() => {}, () => {}));
   e.respondWith(new Promise((resolve, reject) => {
-    const slow = setTimeout(() => cached(HOME).then((c) => { if (c) resolve(c); }, () => {}), 3000);
-    net.then((res) => { clearTimeout(slow); if (res.status >= 500) return cached(HOME).then((c) => resolve(c || res)); resolve(res); })
-      .catch((err) => { clearTimeout(slow); cached(HOME).then((c) => (c ? resolve(c) : reject(err)), () => reject(err)); });
+    const slow = setTimeout(() => cached(HOME).then(c => { if (c) resolve(c); }, () => {}), 3000);
+    ready.then(res => { clearTimeout(slow); resolve(res); }, err => {
+      clearTimeout(slow);
+      cached(HOME).then(c => c ? resolve(c) : reject(err), reject);
+    });
   }));
 });
