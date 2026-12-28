@@ -179,6 +179,7 @@ $('mapToggle').onclick=()=>{if(!$('mapChoices').hidden){closeMap();return;}const
 function enterCottage(){if(world.workshop.busy){toast('Finish this action first.');return;}closeMap();world.enter();document.body.classList.add('in-cottage');announce('Your collection cottage.');$('placeNumber').textContent='YOUR COLLECTION COTTAGE';$('placeTitle').textContent='Little wonders.\nAll yours.';$('placeDescription').textContent='A shelf full of places you’ve helped.';$('shelfTools').hidden=false;$('celebrate').hidden=!IDS.every(done);if(!$('celebrate').hidden&&!state.settings.celebrateSeen){state.settings.celebrateSeen=true;save();toast('Every place on the map has your care in it. Celebrate your journey whenever you like.');}$('shelfCategories').hidden=false;$('reward').hidden=true;const eligible=state.wall==='first-finds'?state.dolls:state.dolls.filter(id=>CATALOG[id].category===state.wall);selected=eligible.includes(selected)?selected:eligible[0]||null;drawTray();updateToolbelt();syncGuide();}
 function leaveCottage(){world.leave();document.body.classList.remove('in-cottage');$('shelfTools').hidden=true;$('shelfCategories').hidden=true;world.lastPlace='';world.updatePlace();$('world').focus();updateToolbelt();syncGuide();}
 function drawTray(){$('celebrate').hidden=!IDS.every(done);
+ const {wall:focusedWall,doll:focusedDoll}=document.activeElement?.dataset||{};
  const unlocked=unlockedShelves(state),wall=SHELVES.find(s=>s.id===state.wall)||SHELVES[0],pocket=state.dolls.filter(id=>locationOf(state,id).pocket).length;
  $('shelfCategories').innerHTML=SHELVES.map(s=>`<button type="button" data-wall="${s.id}" class="${state.wall===s.id?'active':''}" ${unlocked.includes(s.id)?'':'disabled'} title="${escape(unlocked.includes(s.id)?s.name:s.hint)}">${escape(s.name)}${unlocked.includes(s.id)?'':' · locked'}</button>`).join('');
  $('shelfCategories').querySelectorAll('[data-wall]').forEach(b=>b.onclick=()=>{state.wall=b.dataset.wall;if(selected&&state.wall!=='first-finds'&&CATALOG[selected].category!==state.wall)selected=state.dolls.find(id=>CATALOG[id].category===state.wall)||null;save();world.sync();drawTray();});
@@ -189,6 +190,10 @@ function drawTray(){$('celebrate').hidden=!IDS.every(done);
  $('shelfHint').textContent=state.dolls.length?(selected?'Choose a shelf space for your '+dollNames[selected].toLowerCase()+'.':'Choose a doll, then a shelf space.'):'Help a creature to earn a doll, a card, and shelves for its type.';
  $('dollTray').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=b.dataset.doll;if(state.wall!=='first-finds'&&CATALOG[selected].category!==state.wall)state.wall=CATALOG[selected].category;save();world.sync();drawTray();});
  $('rotateDoll').disabled=!selected||!state.placements.includes(selected);$('pocketDoll').disabled=!selected||locationOf(state,selected).pocket;$('inspectDoll').disabled=!selected;
+ if(focusedDoll||focusedWall){
+  const selector=focusedDoll?'[data-doll="'+CSS.escape(focusedDoll)+'"]':'[data-wall="'+CSS.escape(focusedWall)+'"]';
+  (document.querySelector(selector)||$('leaveCottage')).focus({preventScroll:true});
+ }
 }
 function placeDoll(index){if(!selected||!collected(selected))return;try{placeCollectible(state,selected,index);save();world.sync();sound();drawTray();toast(dollNames[selected]+' · '+locationOf(state,selected).label);}catch(e){toast(e.message);}}
 $('pocketDoll').onclick=()=>{if(!selected)return;pocketCollectible(state,selected);save();world.sync();drawTray();toast(dollNames[selected]+' is in your pocket.');};
