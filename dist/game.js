@@ -196,7 +196,7 @@ function drawTray(){$('celebrate').hidden=!IDS.every(done);
  }
 }
 function placeDoll(index){if(!selected||!collected(selected))return;try{placeCollectible(state,selected,index);save();world.sync();sound();drawTray();toast(dollNames[selected]+' · '+locationOf(state,selected).label);}catch(e){toast(e.message);}}
-$('pocketDoll').onclick=()=>{if(!selected)return;pocketCollectible(state,selected);save();world.sync();drawTray();toast(dollNames[selected]+' is in your pocket.');};
+$('pocketDoll').onclick=()=>{if(!selected)return;pocketCollectible(state,selected);save();world.sync();drawTray();document.querySelector('[data-doll="'+CSS.escape(selected)+'"]')?.focus();toast(dollNames[selected]+' is in your pocket.');};
 $('rotateDoll').onclick=()=>{if(!selected||!state.placements.includes(selected))return;state.rotations[selected]=((state.rotations[selected]||0)+Math.PI/4)%(Math.PI*2);save();world.sync();};
 $('inspectDoll').onclick=()=>selected&&showCard(selected);$('leaveCottage').onclick=leaveCottage;$('collectionButton').onclick=()=>!world?showSettings():world.inside?leaveCottage():enterCottage();$('interact').onclick=()=>{world.interact();$('world').focus();};
 let importTicket=0;
