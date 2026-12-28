@@ -177,6 +177,13 @@ export function writeProgress(storage,state,{blocked=false,backup=false,expected
  recoverPair(storage);
  const old=backup||expectedRaw!==undefined?storage.getItem(SAVE_KEY):null;
  if(expectedRaw!==undefined&&old!==expectedRaw){const error=Error('Another tab changed this collection. Reload or export this session before trying again.');error.code='save-conflict';throw error;}
+ if(backup){
+  // Never turn an unreadable future collection into an inaccessible undo record.
+  const parse=value=>{try{return JSON.parse(value);}catch{return null;}};
+  const current=parse(old),previous=parse(storage.getItem(PREVIOUS_KEY));
+  if([current,previous].some(s=>typeof s?.version==='number'&&s.version>5))
+   throw Error('This collection was saved by a newer version of Living Earth. It has been kept in place. Reload this page to keep playing.');
+ }
  if(!backup||old===null){storage.setItem(SAVE_KEY,text);return next;}
  const undo=storage.getItem(PREVIOUS_KEY);
  storage.setItem(PENDING,JSON.stringify({before:old,undo,after:text}));

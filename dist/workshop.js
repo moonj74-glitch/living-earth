@@ -1,6 +1,6 @@
 import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.14.7';
 import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.14.7';
-import {buildBiomes} from './biomes.js?v=0.14.7-279bbda88345';
+import {buildBiomes} from './biomes.js?v=0.14.7-aebabf876b2b';
 import {buildReturns} from './returns.js?v=0.14.7';
 import {buildNightSky} from './nightsky.js?v=0.14.7';
 import {buildTidePool} from './tidepool.js?v=0.14.7';
