@@ -32,7 +32,7 @@ async function keep(page) {
   if (same || !old) { for (const r of await cache.keys()) if (r.url !== HOME && !seen.has(r.url)) await cache.delete(r); }
 }
 self.addEventListener('install', (e) => {
-  e.waitUntil(fetch(HOME, { cache: 'no-cache' }).then((page) => { if (!ok(page)) throw new Error('page not ready'); return keep(page); }).then(() => self.skipWaiting()));
+  e.waitUntil(fetch(HOME, { cache: 'no-cache' }).then((page) => { if (!ok(page)) throw new Error('page not ready'); return keep(page); }));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url); if (req.method !== 'GET' || !url.href.startsWith(HOME)) return;
