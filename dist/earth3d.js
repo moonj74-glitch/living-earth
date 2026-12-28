@@ -39,8 +39,30 @@ export class EarthWorld{
  has(zone,step){return this.events.done(zone)||this.events.steps(zone).includes(step);}
  // First-visit guide and Hint (0.8.2): soft glowing dots along the walking route and a ring at the target. Nothing here is saved.
  buildGuide(){const g=new T.Group();g.visible=false;this.scene.add(g);const dotGeo=new T.CircleGeometry(.16,14);this.guideDots=[];for(let i=0;i<26;i++){const d=new T.Mesh(dotGeo,new T.MeshBasicMaterial({color:'#fff3c4',transparent:true,opacity:.8,depthWrite:false}));d.rotation.x=-Math.PI/2;d.renderOrder=2;g.add(d);this.guideDots.push(d);}this.guideRing=new T.Mesh(new T.RingGeometry(1.05,1.3,40),new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide}));this.guideRing.rotation.x=-Math.PI/2;this.guideRing.renderOrder=2;g.add(this.guideRing);this.guideGroup=g;this.onboardId=null;this.hintTarget=null;this.hintUntil=0;this.guideRoute=null;this.guideFor=null;this.guideTargetNow=null;}
- // Hint: the nearest active object of the current activity, else the nearest other activity, else a route sign.
- hint(zone,seconds=3.5){if(this.inside||this.paused||this.workshop?.busy)return null;const here=this.objects.filter(o=>o.region===this.region&&o.active()),dist=o=>Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z),near=list=>list.sort((a,b)=>dist(a)-dist(b))[0]||null;const o=near(here.filter(o=>o.zone===zone))||near(here.filter(o=>!['travel','commons'].includes(o.zone)))||near(here.filter(o=>o.zone==='travel'));if(o){this.hintTarget=o;this.hintUntil=this.time+seconds;this.guideRoute=null;}return o;}
+ // Optional readings and repeatable props must not outrank the next mission step.
+ progressTarget(zone,region,origin){
+  const available=this.objects.filter(o=>o.region===region&&o.zone===zone&&o.active());
+  const reward=available.find(o=>o.id==='reward-'+zone);
+  if(reward)return reward;
+  const state=this.events.state(),has=id=>this.has(zone,id);
+  if(zone==='garden'&&!this.events.done(zone)&&has('dig-1')&&has('dig-2')&&!has('deliver-compost')&&!state.barrow.attached)
+   return available.find(o=>o.id==='garden-barrow')||null;
+  const distance=o=>Math.hypot(o.position.x-origin.x,o.position.z-origin.z);
+  return available.filter(o=>!o.id.endsWith('-sign')&&!o.id.endsWith('-return')&&
+   !['desert-sunny','garden-barrow'].includes(o.id)&&!(o.id==='water'&&this.moisture===1))
+   .sort((a,b)=>distance(a)-distance(b))[0]||null;
+ }
+ hint(zone,seconds=3.5){
+  if(this.inside||this.paused||this.workshop?.busy)return null;
+  const here=this.objects.filter(o=>o.region===this.region&&o.active());
+  const distance=o=>Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);
+  const nearest=list=>list.sort((a,b)=>distance(a)-distance(b))[0];
+  const o=this.progressTarget(zone,this.region,this.playerPos)||
+   nearest(here.filter(o=>!['travel','commons'].includes(o.zone)&&!o.id.endsWith('-sign')&&!o.id.endsWith('-return')))||
+   nearest(here.filter(o=>o.zone==='travel'))||nearest(here.filter(o=>o.zone===zone));
+  if(o){this.hintTarget=o;this.hintUntil=this.time+seconds;this.guideRoute=null;}
+  return o||null;
+ }
  updateGuide(motion){if(this.hintTarget&&!(this.time<this.hintUntil&&this.hintTarget.region===this.region&&this.hintTarget.active()))this.hintTarget=null;const hint=this.hintTarget,o=hint||(this.onboardId?this.objects.find(x=>x.id===this.onboardId&&x.region===this.region&&x.active()):null),g=this.guideGroup;this.guideTargetNow=o||null;g.visible=!!o&&!this.inside&&!this.paused;if(!g.visible){this.guideRoute=null;return;}
  const px=this.playerPos.x,pz=this.playerPos.z;if(!this.guideRoute||this.guideFor!==o||!hint&&this.time-this.guideAt>.8&&Math.hypot(px-this.guideFrom.x,pz-this.guideFrom.z)>.75){const r=routeTo(this.playerPos,o.position,this.region);this.guideFor=o;this.guideAt=this.time;this.guideFrom={x:px,z:pz};this.guideRoute=[{x:px,z:pz},...(r.length?r:[{x:o.position.x,z:o.position.z}])];}
  const pts=this.guideRoute;let used=0,carry=.9;for(let i=1;i<pts.length&&used<this.guideDots.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.z-a.z),stop=i===pts.length-1?len-1.1:len;let s=carry;for(;s<=stop&&used<this.guideDots.length;s+=.85){const k=s/len,dot=this.guideDots[used++];dot.visible=true;dot.position.set(a.x+(b.x-a.x)*k,.14,a.z+(b.z-a.z)*k);dot.material.opacity=motion?.45+.4*(.5+.5*Math.sin(this.time*4-used*.6)):.75;}carry=s-len;}for(let i=used;i<this.guideDots.length;i++)this.guideDots[i].visible=false;
