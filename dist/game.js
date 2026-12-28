@@ -158,7 +158,11 @@ function hint(id,progress){const region=places.find(x=>x.id===id)?.region||'park
  if(id==='fungi'&&!done(id)){message=!steps(id).includes('dry')?'Examine the dry fallen log.':!steps(id).includes('water')?'Use the watering can beside the log.':world?.moisture===2?'Too much water. Use the can again to drain it.':world?.moisture===0?'The log is dry again. Add a little water with the can.':'Look closely at the mushrooms growing on the log.';}
  return {kicker,title,detail:collected(id)?(region==='park'?'Find another habitat, or display your collection at home.':'Follow the '+({wetland:'boardwalk',desert:'trail',ice:'flags'}[region]||'path')+' to the Home Park sign, or choose Explore the world.'):done(id)?'Walk to the floating figurine and collect it.':message||'A little help makes a difference.',progress:done(id)?'✓':steps(id).length+'/'+ACTION_IDS[id].length};
 }
-function updateObjective(progress){renderObjective(progress);if(world&&!world.inside)announce(placeName(place)+'. '+$('objectiveTitle').textContent);}
+function updateObjective(progress){
+ renderObjective(progress);
+ if(world&&!world.inside&&progress===undefined)
+  announce([placeName(place),$('objectiveTitle').textContent,$('objectiveDetail').textContent,$('objectiveProgress').textContent].filter(Boolean).join('. '));
+}
 function renderObjective(progress){if(!world||world.inside)return;const h=hint(place.id,progress);$('objectiveKicker').textContent=h.kicker;$('objectiveTitle').textContent=h.title;$('objectiveDetail').textContent=h.detail;$('objectiveProgress').textContent=h.progress;}
 // Field journal (LE SETUPv21): derived from progress only, reuses the objective hints, Explore travel and return-visit signs. Saves nothing.
 function travel(id){if(!world){showSettings();return;}if(world.workshop.busy){toast('Finish this action first.');return;}if(world.inside)leaveCottage();world.focus(id);$('world').focus();updateObjective();}
