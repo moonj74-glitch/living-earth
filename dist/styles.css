@@ -91,3 +91,4 @@ button{touch-action:manipulation}
    name wait until the message is closed, and the message starts below the last line of the name, however many lines that takes (game.js); on a wider screen the message sits beside the name. */
 @media(max-width:700px){body:has(#guideTip:not([hidden])) .place p,body:has(#conflictNotice:not([hidden])) .place p,body:has(#backupNudge:not([hidden])) .place p{visibility:hidden}}
 @media(min-width:701px) and (max-width:1279px){#guideTip,#conflictNotice,#backupNudge{left:auto;right:14px;transform:none;max-width:calc(100vw - 346px)}}
+#world:focus-visible{outline:3px solid #e8974f;outline-offset:-4px}
