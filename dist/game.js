@@ -208,6 +208,8 @@ function restoreGuard(ticket){
   if(conflict||revision!==reviewed)throw Error('Another tab changed this collection. Reload or export this session before trying again.');
   if(loaded.newer)throw Error('This collection was saved by a newer version of Living Earth. It has been kept in place. Reload this page to keep playing.');
   if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');
+  // An undo copy must include changes from a previously refused save.
+  if(saveWarned&&!saveLocked())throw Error('Save unavailable. Export your collection in Settings.');
   return revision;
  };
 }
