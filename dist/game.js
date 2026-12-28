@@ -1,4 +1,4 @@
-import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.7-716a5cc87609';
+import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.7-5a1879173ba0';
 import {species,historySource} from './data.js?v=0.14.7';
 import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress,withSaveLock} from './progress.js?v=0.14.7-58a3854e9eaf';
 import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.14.7';
