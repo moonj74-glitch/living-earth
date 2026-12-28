@@ -108,7 +108,11 @@ function action(zone,step){if(done(zone)||steps(zone).includes(step))return;if(!
 function collect(zone){if(!done(zone)||collected(zone))return;const before=unlockedShelves(state);state.dolls.push(zone);if(CATALOG[zone].requires&&state.rotations[zone]===undefined)state.rotations[zone]=Math.PI;const earned=unlockedShelves(state).filter(id=>!before.includes(id));save();sound(true);$('reward').hidden=true;toast(dollNames[zone]+' · In pocket · Card earned'+(earned.length?' · '+SHELVES.find(s=>s.id===earned[0]).name+' shelves unlocked!':''));update();backupNudge();}
 // Safari can clear site storage after a week without visits, so offer a backup when none is recent.
 function backupNudge(){if(noStorage||blocked)return;const last=lastExport();if(last&&Date.now()-last<7*864e5)return;$('guideTip').hidden=true;$('backupNudge').hidden=false;}
-function exportBackup(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='Living-Earth-Collection.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);try{storage?.setItem(EXPORT_KEY,String(Date.now()));}catch{}$('backupNudge').hidden=true;toast('Your collection backup is ready.');}
+function exportBackup(){
+ if(!exportText(JSON.stringify(state,null,2),'Living-Earth-Collection.json'))return;
+ try{storage?.setItem(EXPORT_KEY,String(Date.now()));}catch{}
+ $('backupNudge').hidden=true;toast('Your collection backup is ready.');
+}
 $('backupNudgeExport').onclick=exportBackup;$('backupNudgeClose').onclick=()=>{$('backupNudge').hidden=true;$('world').focus();};
 // Screen readers hear the place and objective when they change, never the moment-to-moment percentage.
 let spoken='';
@@ -200,7 +204,16 @@ const osReduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 // Shared by Restore backup and Restore previous save: show the restored collection everywhere.
 function restored(next){state=next;revision=JSON.stringify(next);blocked=false;conflict=false;saveWarned=false;$('conflictNotice').hidden=true;selected=null;$('reward').hidden=true;$('backupNudge').hidden=true;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.hintTarget=null;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent=noStorage?'Progress needs a backup':'Saved locally';}
 const keptCorrupt=()=>{try{return storage?.getItem(CORRUPT_KEY)??null;}catch{return null;}};
-function exportText(text,name){const b=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportText(text,name){
+ const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download=name;
+ // A browser cannot confirm the OS save. Only count an uncancelled download request.
+ let request;
+ a.addEventListener('click',e=>{request=e;},{once:true});
+ document.body.append(a);
+ try{a.click();return !!request&&!request.defaultPrevented;}
+ finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+}
 function refreshSettings(focusId){
  const top=$('panel').scrollTop;
  showSettings();
@@ -245,7 +258,7 @@ function showSettings(){const previous=noStorage?null:readPrevious(storage),corr
   }catch(err){restoreError(err,ticket);}
   finally{if(ticket===importTicket)input.value='';}
  };
- if($('exportCorrupt'))$('exportCorrupt').onclick=()=>{const raw=keptCorrupt();if(raw!==null){exportText(raw,'Living-Earth-Old-Save.json');toast('Your old save has been exported.');}};
+ if($('exportCorrupt'))$('exportCorrupt').onclick=()=>{const raw=keptCorrupt();if(raw!==null&&exportText(raw,'Living-Earth-Old-Save.json')){toast('Your old save has been exported.');}};
  if($('restorePrevious')){
   $('restorePrevious').disabled=blocked;
   $('restorePrevious').onclick=async()=>{
