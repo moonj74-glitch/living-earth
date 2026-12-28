@@ -131,6 +131,7 @@ function backupNudge(){if(noStorage||blocked)return;const last=lastExport();if(l
 function exportBackup(){
  if(!exportText(JSON.stringify(state,null,2),'Living-Earth-Collection.json'))return;
  try{storage?.setItem(EXPORT_KEY,String(Date.now()));}catch{}
+  if(document.activeElement===$('backupNudgeExport'))$('world').focus();
  $('backupNudge').hidden=true;toast('Your collection backup is ready.');
 }
 $('backupNudgeExport').onclick=exportBackup;$('backupNudgeClose').onclick=()=>{$('backupNudge').hidden=true;$('world').focus();};
