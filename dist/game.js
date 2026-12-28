@@ -161,10 +161,10 @@ $('pocketDoll').onclick=()=>{if(!selected)return;pocketCollectible(state,selecte
 $('rotateDoll').onclick=()=>{if(!selected||!state.placements.includes(selected))return;state.rotations[selected]=((state.rotations[selected]||0)+Math.PI/4)%(Math.PI*2);save();world.sync();};
 $('inspectDoll').onclick=()=>selected&&showCard(selected);$('leaveCottage').onclick=leaveCottage;$('collectionButton').onclick=()=>!world?showSettings():world.inside?leaveCottage():enterCottage();$('interact').onclick=()=>{world.interact();$('world').focus();};
 let importTicket=0;
-function openPanel(kicker,title,html){closeMap();panelFocus=document.activeElement;if(world){world.paused=true;world.keys.clear();world.velocity.set(0,0,0);world.stickInput=null;}$('panelKicker').textContent=kicker;$('panelTitle').textContent=title;$('panelBody').innerHTML=html;$('panelBackdrop').hidden=false;setInert(true);$('panelClose').focus();}
+function openPanel(kicker,title,html){importTicket++;closeMap();panelFocus=document.activeElement;if(world){world.paused=true;world.keys.clear();world.velocity.set(0,0,0);world.stickInput=null;}$('panelKicker').textContent=kicker;$('panelTitle').textContent=title;$('panelBody').innerHTML=html;$('panelBackdrop').hidden=false;setInert(true);$('panelClose').focus();}
 // While a panel is open the rest of the page is inert, so Tab and screen readers stay in the dialog.
 function setInert(on){for(const el of document.body.children)if(!['panelBackdrop','toast'].includes(el.id)&&el.tagName!=='SCRIPT')el.inert=on;}
-function closePanel(){$('panelBackdrop').hidden=true;setInert(false);if(world){world.paused=false;(world.inside&&panelFocus?.isConnected&&!panelFocus.hidden?panelFocus:world.canvas).focus();}}
+function closePanel(){importTicket++;$('panelBackdrop').hidden=true;setInert(false);if(world){world.paused=false;(world.inside&&panelFocus?.isConnected&&!panelFocus.hidden?panelFocus:world.canvas).focus();}}
 // 0.8 finale (LE SETUPv19): once all 16 activities are complete, an optional, replayable thank-you. Reads progress only.
 function celebrate(){const left=IDS.filter(id=>!collected(id)).length,motion=!state.settings.reducedMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  openPanel('YOUR JOURNEY','Thank you, explorer',`<div class="celebration${motion?' moving':''}" aria-hidden="true">${['#e0795a','#f2c94c','#8fb7a0','#c98bd6','#7fb3d5'].map((c,i)=>`<span style="--c:${c};--i:${i}"></span>`).join('').repeat(3)}</div><p>You watched quietly, planted, cleaned up, measured and made room for wild things in every place on the map. Each little wonder on your shelves marks a choice you made with care.</p><p>Real habitats need care like this again and again, and real research needs patient measuring. Thank you for practicing both here.</p>${left?`<p>${left===1?'One thank-you is':left+' thank-yous are'} still waiting where you left ${left===1?'it':'them'}.</p>`:''}<button id="celebrateDone" class="primary">Back to my shelves</button>`);
@@ -204,6 +204,7 @@ function exportText(text,name){const b=new Blob([text],{type:'application/json'}
 function restoreGuard(ticket){
  const reviewed=revision;
  return ()=>{
+  if(ticket!==importTicket||$('panelBackdrop').hidden)throw new DOMException('','AbortError');
   if(conflict||revision!==reviewed)throw Error('Another tab changed this collection. Reload or export this session before trying again.');
   if(loaded.newer)throw Error('This collection was saved by a newer version of Living Earth. It has been kept in place. Reload this page to keep playing.');
   if(blocked)throw Error('Existing progress needs recovery. Export this session or import a valid backup in Settings.');
