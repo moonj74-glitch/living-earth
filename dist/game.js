@@ -72,6 +72,26 @@ async function keepBoth(){
 }
 function mergeLocked(){if(!conflict||noStorage)return false;try{const raw=storage.getItem(SAVE_KEY),saved=writeProgress(storage,mergeProgress(state,raw),{expectedRaw:raw});state=saved;revision=JSON.stringify(saved);blocked=false;conflict=false;$('conflictNotice').hidden=true;$('saveStatus').textContent='Saved locally';saveWarned=false;if(world&&world.moisture===0&&steps('fungi').includes('water'))world.moisture=1;if(selected&&!collected(selected))selected=null;update();toast('Both tabs’ progress is kept together now.');return true;}catch{toast('This tab’s progress is still here. Export it in Settings to keep it safe.');return false;}}
 $('conflictKeepBoth').onclick=()=>{keepBoth();$('world').focus();};
+// v5 records earned steps, not current moisture. Keep local scene state separate
+// and use it only with the exact matching snapshot, never with an unrelated import.
+const moistureKey=SAVE_KEY+'-moisture';
+function currentMoisture(){
+ if(!steps('fungi').includes('water'))return 0;
+ try{
+  const entry=JSON.parse(storage?.getItem(moistureKey)||'[]').find(e=>e.raw===revision);
+  if(entry&&[0,1,2].includes(entry.level))return entry.level;
+ }catch{}
+ return 1;
+}
+function rememberMoisture(){
+ if(!world||!steps('fungi').includes('water')||done('fungi'))return;
+ try{
+  const prior=storage.getItem(SAVE_KEY+'-previous');
+  const entries=JSON.parse(storage.getItem(moistureKey)||'[]');
+  const kept=entries.filter(e=>e.raw===prior&&e.raw!==revision).slice(0,1);
+  storage.setItem(moistureKey,JSON.stringify([{raw:revision,level:world.moisture},...kept]));
+ }catch{/* Optional scene detail must never prevent saving earned progress. */}
+}
 function saveFailure(e){
  if(e.code==='save-conflict')saveConflict();
  else{$('saveStatus').textContent='Progress needs a backup';if(!saveWarned){saveWarned=true;toast(e.message||'Save unavailable. Export your collection in Settings.');}}
@@ -89,7 +109,7 @@ function save(){
 }
 function saveLocked(){
  if(blocked||noStorage)return false;
- try{const saved=writeProgress(storage,state,{expectedRaw:revision});revision=JSON.stringify(saved);saveWarned=false;$('saveStatus').textContent='Saved locally';return true;}
+ try{const saved=writeProgress(storage,state,{expectedRaw:revision});revision=JSON.stringify(saved);rememberMoisture();saveWarned=false;$('saveStatus').textContent='Saved locally';return true;}
  catch(e){return saveFailure(e);}
 }
 function update(){
@@ -202,7 +222,7 @@ $('cardsButton').onclick=showCards;
 $('journalButton').onclick=showGuide;
 const osReduced=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // Shared by Restore backup and Restore previous save: show the restored collection everywhere.
-function restored(next){state=next;revision=JSON.stringify(next);blocked=false;conflict=false;saveWarned=false;$('conflictNotice').hidden=true;selected=null;$('reward').hidden=true;$('backupNudge').hidden=true;if(world){world.moisture=steps('fungi').includes('water')?1:0;world.hintTarget=null;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent=noStorage?'Progress needs a backup':'Saved locally';}
+function restored(next){state=next;revision=JSON.stringify(next);blocked=false;conflict=false;saveWarned=false;$('conflictNotice').hidden=true;selected=null;$('reward').hidden=true;$('backupNudge').hidden=true;if(world){world.moisture=currentMoisture();world.hintTarget=null;world.watch=false;world.observing=0;world.careWatching=0;world.restorePosition();world.sync();}update();$('saveStatus').textContent=noStorage?'Progress needs a backup':'Saved locally';}
 const keptCorrupt=()=>{try{return storage?.getItem(CORRUPT_KEY)??null;}catch{return null;}};
 function exportText(text,name){
  const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
@@ -311,7 +331,8 @@ window.addEventListener('pagehide',()=>{
 // Phones may close a background tab without pagehide, so also save when the page is hidden.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&world&&!blocked)save();});
 try{
- world=new EarthWorld($('world'),{state:()=>state,done,steps,collected,selected:()=>selected,action,collect,borrowTool,checkpoint:()=>{save();updateToolbelt();},message:toast,enterCottage,placeDoll,water:n=>{if(n===1){action('fungi','water');toast('Moist wood: little mushrooms begin to grow.');}else if(n===2)toast('Waterlogged wood changes the conditions. Use the can again to drain it.');else toast('The excess water has drained. Add a little water again.');updateObjective();},observe:p=>updateObjective(p),nearest,place:p=>{place=p;$('placeNumber').textContent=(REGIONS[p.region||'park'].name===p.name?p.name:REGIONS[p.region||'park'].name+' · '+p.name).toUpperCase();$('placeTitle').textContent=p.title;$('placeDescription').textContent=p.description;updateObjective();}});
+ world=new EarthWorld($('world'),{state:()=>state,done,steps,collected,selected:()=>selected,action,collect,borrowTool,checkpoint:()=>{save();updateToolbelt();},message:toast,enterCottage,placeDoll,water:n=>{if(n===1){action('fungi','water');toast('Moist wood: little mushrooms begin to grow.');}else if(n===2)toast('Waterlogged wood changes the conditions. Use the can again to drain it.');else toast('The excess water has drained. Add a little water again.');save();updateObjective();},observe:p=>updateObjective(p),nearest,place:p=>{place=p;$('placeNumber').textContent=(REGIONS[p.region||'park'].name===p.name?p.name:REGIONS[p.region||'park'].name+' · '+p.name).toUpperCase();$('placeTitle').textContent=p.title;$('placeDescription').textContent=p.description;updateObjective();}});
+ world.moisture=currentMoisture();
  if(!blocked&&!noStorage)await withSaveLock(()=>{},true).catch(saveFailure);
  $('placeTitle').style.whiteSpace='pre-line';$('placeDescription').style.whiteSpace='pre-line';update();$('loading').hidden=true;$('world').focus();if(loaded.migrated){save();toast('Your collection is here.');}if(noStorage){$('saveStatus').textContent='Not saving in this browser';toast('This browser isn’t saving progress. Use Export in Settings to keep your collection.');}else if(blocked&&loaded.newer){$('saveStatus').textContent='Saved by a newer version';toast('This collection was saved by a newer version of Living Earth. Reload this page to keep playing.');}else if(blocked){$('saveStatus').textContent='Progress needs recovery';toast('Saved progress has been kept in place. Open Settings to recover it.');}else if(loaded.recovered){$('saveStatus').textContent='New collection started';toast('Your old save couldn’t be read, so a fresh collection has started. The old save is kept safe in Settings.');}
  // If the phone takes the 3D canvas back, save and offer a reload instead of a blank screen.
