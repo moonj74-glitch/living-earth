@@ -1,16 +1,16 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.14.8';
-import {routeTo} from './navigation.js?v=0.14.8';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.14.8';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.14.8';
-import {REGIONS,constrainPosition} from './regions.js?v=0.14.8';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.14.8';
-import {biomePlaces} from './biomes.js?v=0.14.8';
-import {nightskyPlaces} from './nightsky.js?v=0.14.8';
-import {tidepoolPlaces} from './tidepool.js?v=0.14.8';
-import {pollinatorPlaces} from './pollinator.js?v=0.14.8';
-import {freshwaterPlaces} from './freshwater.js?v=0.14.8';
-import {nightshiftPlaces} from './nightshift.js?v=0.14.8';
-import {sonoranPlaces} from './sonoran.js?v=0.14.8';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.14.9';
+import {routeTo,walkable} from './navigation.js?v=0.14.9';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.14.9';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.14.9';
+import {REGIONS,constrainPosition} from './regions.js?v=0.14.9';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.14.9';
+import {biomePlaces} from './biomes.js?v=0.14.9';
+import {nightskyPlaces} from './nightsky.js?v=0.14.9';
+import {tidepoolPlaces} from './tidepool.js?v=0.14.9';
+import {pollinatorPlaces} from './pollinator.js?v=0.14.9';
+import {freshwaterPlaces} from './freshwater.js?v=0.14.9';
+import {nightshiftPlaces} from './nightshift.js?v=0.14.9';
+import {sonoranPlaces} from './sonoran.js?v=0.14.9';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
@@ -39,8 +39,30 @@ export class EarthWorld{
  has(zone,step){return this.events.done(zone)||this.events.steps(zone).includes(step);}
  // First-visit guide and Hint (0.8.2): soft glowing dots along the walking route and a ring at the target. Nothing here is saved.
  buildGuide(){const g=new T.Group();g.visible=false;this.scene.add(g);const dotGeo=new T.CircleGeometry(.16,14);this.guideDots=[];for(let i=0;i<26;i++){const d=new T.Mesh(dotGeo,new T.MeshBasicMaterial({color:'#fff3c4',transparent:true,opacity:.8,depthWrite:false}));d.rotation.x=-Math.PI/2;d.renderOrder=2;g.add(d);this.guideDots.push(d);}this.guideRing=new T.Mesh(new T.RingGeometry(1.05,1.3,40),new T.MeshBasicMaterial({color:'#ffe08a',transparent:true,opacity:.85,depthWrite:false,side:T.DoubleSide}));this.guideRing.rotation.x=-Math.PI/2;this.guideRing.renderOrder=2;g.add(this.guideRing);this.guideGroup=g;this.onboardId=null;this.hintTarget=null;this.hintUntil=0;this.guideRoute=null;this.guideFor=null;this.guideTargetNow=null;}
- // Hint: the nearest active object of the current activity, else the nearest other activity, else a route sign.
- hint(zone,seconds=3.5){if(this.inside||this.paused||this.workshop?.busy)return null;const here=this.objects.filter(o=>o.region===this.region&&o.active()),dist=o=>Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z),near=list=>list.sort((a,b)=>dist(a)-dist(b))[0]||null;const o=near(here.filter(o=>o.zone===zone))||near(here.filter(o=>!['travel','commons'].includes(o.zone)))||near(here.filter(o=>o.zone==='travel'));if(o){this.hintTarget=o;this.hintUntil=this.time+seconds;this.guideRoute=null;}return o;}
+ // Optional readings and repeatable props must not outrank the next mission step.
+ progressTarget(zone,region,origin){
+  const available=this.objects.filter(o=>o.region===region&&o.zone===zone&&o.active());
+  const reward=available.find(o=>o.id==='reward-'+zone);
+  if(reward)return reward;
+  const state=this.events.state(),has=id=>this.has(zone,id);
+  if(zone==='garden'&&!this.events.done(zone)&&has('dig-1')&&has('dig-2')&&!has('deliver-compost')&&!state.barrow.attached)
+   return available.find(o=>o.id==='garden-barrow')||null;
+  const distance=o=>Math.hypot(o.position.x-origin.x,o.position.z-origin.z);
+  return available.filter(o=>!o.id.endsWith('-sign')&&!o.id.endsWith('-return')&&
+   !['desert-sunny','garden-barrow'].includes(o.id)&&!(o.id==='water'&&this.moisture===1))
+   .sort((a,b)=>distance(a)-distance(b))[0]||null;
+ }
+ hint(zone,seconds=3.5){
+  if(this.inside||this.paused||this.workshop?.busy)return null;
+  const here=this.objects.filter(o=>o.region===this.region&&o.active());
+  const distance=o=>Math.hypot(o.position.x-this.playerPos.x,o.position.z-this.playerPos.z);
+  const nearest=list=>list.sort((a,b)=>distance(a)-distance(b))[0];
+  const o=this.progressTarget(zone,this.region,this.playerPos)||
+   nearest(here.filter(o=>!['travel','commons'].includes(o.zone)&&!o.id.endsWith('-sign')&&!o.id.endsWith('-return')))||
+   nearest(here.filter(o=>o.zone==='travel'))||nearest(here.filter(o=>o.zone===zone));
+  if(o){this.hintTarget=o;this.hintUntil=this.time+seconds;this.guideRoute=null;}
+  return o||null;
+ }
  updateGuide(motion){if(this.hintTarget&&!(this.time<this.hintUntil&&this.hintTarget.region===this.region&&this.hintTarget.active()))this.hintTarget=null;const hint=this.hintTarget,o=hint||(this.onboardId?this.objects.find(x=>x.id===this.onboardId&&x.region===this.region&&x.active()):null),g=this.guideGroup;this.guideTargetNow=o||null;g.visible=!!o&&!this.inside&&!this.paused;if(!g.visible){this.guideRoute=null;return;}
  const px=this.playerPos.x,pz=this.playerPos.z;if(!this.guideRoute||this.guideFor!==o||!hint&&this.time-this.guideAt>.8&&Math.hypot(px-this.guideFrom.x,pz-this.guideFrom.z)>.75){const r=routeTo(this.playerPos,o.position,this.region);this.guideFor=o;this.guideAt=this.time;this.guideFrom={x:px,z:pz};this.guideRoute=[{x:px,z:pz},...(r.length?r:[{x:o.position.x,z:o.position.z}])];}
  const pts=this.guideRoute;let used=0,carry=.9;for(let i=1;i<pts.length&&used<this.guideDots.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.z-a.z),stop=i===pts.length-1?len-1.1:len;let s=carry;for(;s<=stop&&used<this.guideDots.length;s+=.85){const k=s/len,dot=this.guideDots[used++];dot.visible=true;dot.position.set(a.x+(b.x-a.x)*k,.14,a.z+(b.z-a.z)*k);dot.material.opacity=motion?.45+.4*(.5+.5*Math.sin(this.time*4-used*.6)):.75;}carry=s-len;}for(let i=used;i<this.guideDots.length;i++)this.guideDots[i].visible=false;
@@ -58,7 +80,7 @@ export class EarthWorld{
  box(this.park,'#ece2c2',[-5.3,1.4,8.3],[4.8,2.8,3.5]);const roof=new T.Mesh(new T.ConeGeometry(3.85,1.8,4),material('#b77852'));roof.rotation.y=Math.PI/4;roof.scale.z=.8;roof.position.set(-5.3,3.65,8.3);roof.castShadow=true;this.park.add(roof);box(this.park,'#728c6f',[-5.3,1.07,10.08],[1.15,2.1,.12]);for(const x of [-6.9,-3.7]){box(this.park,'#bbd2c2',[x,1.65,10.09],[.85,.88,.1]);box(this.park,'#f6ead1',[x,1.65,10.15],[.07,.9,.06]);}textBoard(this.park,'COLLECTION COTTAGE',-5.3,2.55,10.1,3.2);path(this.park,[[-5.3,10.5],[-3,11],[0,10]],1.25);this.addObject({id:'cottage',zone:'commons',name:'Enter collection cottage',x:-5.3,z:10.5,active:()=>true,act:()=>this.events.enterCottage()});
  sign(this.park,'POLLINATOR MEADOW',-7,2.5);sign(this.park,'FROG POND',6.6,2.1);sign(this.park,'FOREST TRAIL',-7.5,-9.8);sign(this.park,'ANIMAL CARE',8.4,12.8);sign(this.park,'FUNGAL GROVE',-2,-11.7);sign(this.park,'NATURE MUSEUM',10,-9.8);
  // Monarch flight and physically planted beds.
- this.butterfly=creature('monarch',{scale:.8});const butterfly=this.addObject({id:'watch',zone:'meadow',name:'Watch the monarch',x:-10,z:-.5,y:1.3,mesh:this.butterfly,active:()=>!this.has('meadow','observe'),act:()=>{this.watch=true;this.events.message('Stay nearby and watch the monarch settle.');},range:3});this.animals.push(this.butterfly);this.visuals.push(()=>{this.butterfly.position.x=-10+Math.sin(this.time*.6)*1.5;this.butterfly.position.z=-.6+Math.cos(this.time*.5)*.65;this.butterfly.position.y=1.25+Math.sin(this.time*1.6)*.25;butterfly.position.copy(this.butterfly.position);});
+ this.butterfly=creature('monarch',{scale:.8});const butterfly=this.addObject({id:'watch',zone:'meadow',name:'Watch the monarch',x:-10,z:-.5,y:1.3,mesh:this.butterfly,active:()=>!this.has('meadow','observe'),act:()=>{this.watch=true;this.events.message('Stay nearby and watch the monarch settle.');},range:3});this.animals.push(this.butterfly);this.visuals.push(()=>{if(this.watch)return;this.butterfly.position.x=-10+Math.sin(this.time*.6)*1.5;this.butterfly.position.z=-.6+Math.cos(this.time*.5)*.65;this.butterfly.position.y=1.25+Math.sin(this.time*1.6)*.25;butterfly.position.copy(this.butterfly.position);});
  for(let i=0;i<2;i++){const x=-12+i*3.4,z=2;const bed=new T.Group();box(bed,'#957456',[0,.06,0],[1.5,.18,1.1]);box(bed,'#b89567',[0,.16,-.58],[1.7,.18,.12]);box(bed,'#b89567',[0,.16,.58],[1.7,.18,.12]);const plant=new T.Group();for(let j=0;j<4;j++)flower(plant,(j%2-.5)*.55,(Math.floor(j/2)-.5)*.45,'#d7adc2',1.4);bed.add(plant);this.addObject({id:'plant-'+(i+1),zone:'meadow',name:'Plant milkweed · bed '+(i+1),x,z,mesh:bed,active:()=>this.has('meadow','observe')&&!this.has('meadow','plant-'+(i+1)),act:()=>this.events.action('meadow','plant-'+(i+1))});this.visuals.push(()=>plant.visible=this.has('meadow','plant-'+(i+1)));}
  this.rewardObject('meadow',-7,1);
  // Forest restoration happens at prepared planting circles.
@@ -102,12 +124,26 @@ export class EarthWorld{
  navigate(target){if(this.workshop?.busy)return;this.route=routeTo(this.playerPos,target,this.region).map(p=>new T.Vector3(p.x,0,p.z));this.destination=this.route.shift()||null;}
  activate(o){if(!o?.active()||o.region!==this.region||this.workshop?.busy)return;this.destination=null;this.route=[];this.pending=null;this.velocity.set(0,0,0);o.act?.();this.sync();}
  interact(){if(this.nearest)this.activate(this.nearest);}
- focus(id){const p=places.find(p=>p.id===id);if(!p||this.workshop?.busy)return;if(this.inside)this.leave();this.switchRegion(p.region||'park',{x:p.pos[0],z:p.pos[1]+3});}
+ focus(id){
+  const p=places.find(p=>p.id===id);if(!p||this.workshop?.busy)return;
+  if(this.inside)this.leave();
+  const region=p.region||'park',point={x:p.pos[0],z:p.pos[1]+3};
+  const target=this.progressTarget(id,region,point);
+  // Keep the original landing if the action is nearby; otherwise approach on dry ground.
+  if(target&&Math.hypot(target.position.x-point.x,target.position.z-point.z)>7.8){
+   const {x,z}=target.position;
+   for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,px=x+1.6*Math.sin(a),pz=z+1.6*Math.cos(a);
+    if(walkable(px,pz,region)){point.x=px;point.z=pz;break;}
+   }
+  }
+  this.switchRegion(region,point);
+ }
  switchRegion(region,point=REGIONS[region]?.spawn,persist=true){if(!REGIONS[region]||this.workshop?.busy)return;this.region=region;for(const [id,g] of Object.entries(this.regions))g.visible=!this.inside&&id===region;this.room.visible=this.inside;this.regions[region].add(this.player);this.playerPos.set(point.x,0,point.z);constrainPosition(region,this.playerPos);this.player.position.copy(this.playerPos);this.camTarget.copy(this.playerPos);this.keys.clear();this.stickInput=null;this.destination=null;this.route=[];this.pending=null;this.nearest=null;this.velocity.set(0,0,0);this.watch=false;this.careWatching=0;this.observing=0;this.lastPlace='';const s=this.events.state();s.position={region,x:this.playerPos.x,z:this.playerPos.z};if(s.barrow.attached){s.barrow.region=region;s.barrow.x=this.playerPos.x;s.barrow.z=this.playerPos.z;}if(!this.inside){this.scene.background.set(REGIONS[region].color);this.scene.fog.color.set(REGIONS[region].color);this.scene.fog.near=38;}this.updatePlace();if(persist)this.events.checkpoint?.();}
  restorePosition(){const p=this.events.state().position;this.workshop.busy=null;this.workshop.socket.rotation.set(0,0,0);this.workshop.socket.position.set(.4,.95,-.2);this.switchRegion(p.region,p,false);if(this.inside)this.roomReturn={region:p.region,point:{x:p.x,z:p.z}};}
  enter(){if(this.workshop?.busy)return;this.roomReturn={region:this.region,point:{x:this.playerPos.x,z:this.playerPos.z}};this.inside=true;Object.values(this.regions).forEach(g=>g.visible=false);this.room.visible=true;this.keys.clear();this.stickInput=null;this.destination=null;this.route=[];this.pending=null;this.velocity.set(0,0,0);this.scene.background.set('#d9d4be');this.scene.fog.near=50;this.sync();}
  leave(){this.inside=false;const r=this.roomReturn||{region:'park',point:{x:-5.3,z:12}};this.switchRegion(r.region,r.point);}
- bind(){window.addEventListener('resize',()=>this.resize());window.addEventListener('keydown',e=>{if(this.paused||e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();if(k===' '&&e.target.closest?.('button,a'))return;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e',' '].includes(k)){e.preventDefault();if(k==='e'||k===' '){if(!e.repeat&&!this.inside)this.interact();}else{this.keys.add(k);this.destination=null;this.route=[];this.pending=null;}}});window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{this.keys.clear();this.stickInput=null;});
+ bind(){window.addEventListener('resize',()=>this.resize());window.addEventListener('keydown',e=>{if(this.paused||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||!document.getElementById('mapChoices').hidden||e.target!==this.canvas&&e.target!==document.body)return;const k=e.key.toLowerCase();if(k===' '&&e.target.closest?.('button,a'))return;if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e',' '].includes(k)){e.preventDefault();if(k==='e'||k===' '){if(!e.repeat&&!this.inside)this.interact();}else{this.keys.add(k);this.destination=null;this.route=[];this.pending=null;}}});window.addEventListener('keyup',e=>this.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{this.keys.clear();this.stickInput=null;});
  this.canvas.addEventListener('pointerdown',e=>{if(this.paused||this.inside||this.workshop?.busy)return;this.canvas.focus({preventScroll:true});const rect=this.canvas.getBoundingClientRect();this.pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);this.ray.setFromCamera(this.pointer,this.camera);const hit=new T.Vector3();if(this.ray.ray.intersectPlane(this.groundPlane,hit)){this.navigate(hit);this.pending=null;}});
  this.canvas.addEventListener('wheel',e=>{if(this.inside||this.paused)return;e.preventDefault();this.zoom=T.MathUtils.clamp(this.zoom+e.deltaY*.008,13,24);},{passive:false});
  const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let active=null;const update=e=>{const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),k=Math.min(34,len)/(len||1);this.stickInput={x:dx*k/34,y:dy*k/34};stick.style.transform=`translate(${dx*k}px,${dy*k}px)`;this.destination=null;this.route=[];this.pending=null;};joy.addEventListener('pointerdown',e=>{if(this.paused||this.inside||this.workshop?.busy)return;active=e.pointerId;joy.setPointerCapture(active);update(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===active)update(e);});const release=()=>{active=null;this.stickInput=null;stick.style.transform='';};joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);joy.addEventListener('lostpointercapture',release);

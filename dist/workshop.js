@@ -1,13 +1,13 @@
-import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.14.8';
-import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.14.8';
-import {buildBiomes} from './biomes.js?v=0.14.8';
-import {buildReturns} from './returns.js?v=0.14.8';
-import {buildNightSky} from './nightsky.js?v=0.14.8';
-import {buildTidePool} from './tidepool.js?v=0.14.8';
-import {buildPollinator} from './pollinator.js?v=0.14.8';
-import {buildFreshwater} from './freshwater.js?v=0.14.8';
-import {buildNightShift} from './nightshift.js?v=0.14.8';
-import {buildSonoran} from './sonoran.js?v=0.14.8';
+import {ball,box,cylinder,stick,ring,material,creature,tree,flower,toolModel,wheelbarrowModel} from './creatures.js?v=0.14.9';
+import {ownTool,requireTool,takeBarrow,parkBarrow,loadBarrow,unloadBarrow} from './tools.js?v=0.14.9';
+import {buildBiomes} from './biomes.js?v=0.14.9';
+import {buildReturns} from './returns.js?v=0.14.9';
+import {buildNightSky} from './nightsky.js?v=0.14.9';
+import {buildTidePool} from './tidepool.js?v=0.14.9';
+import {buildPollinator} from './pollinator.js?v=0.14.9';
+import {buildFreshwater} from './freshwater.js?v=0.14.9';
+import {buildNightShift} from './nightshift.js?v=0.14.9';
+import {buildSonoran} from './sonoran.js?v=0.14.9';
 const T=window.THREE;
 export const fieldPlaces=[
  {id:'garden',name:'Garden Workshop',number:'14',pos:[-7,15],region:'park',title:'Fetch. Dig.\nGrow something.',description:'A shovel, a wheelbarrow,\nand a little patient care.'},
@@ -26,8 +26,8 @@ export class FieldWorkshop{
  buildGarden(){const w=this.w,s=()=>this.state(),has=id=>w.has('garden',id),ready=()=>!w.events.done('garden');const {path,board,sign}=this.h;
  path(w.park,[[0,11],[-.5,15],[-7,16]],1.25);sign(w.park,'GARDEN WORKSHOP',-8.5,18.2);
  const shed=new T.Group();box(shed,'#d4bd91',[0,1.2,0],[2.8,2.4,2.5]);const roof=new T.Mesh(new T.ConeGeometry(2.2,1.1,4),material('#86a08a'));roof.rotation.y=Math.PI/4;roof.position.y=2.85;shed.add(roof);box(shed,'#9b815e',[0,.9,1.28],[.85,1.8,.1]);board(shed,'GARDEN SHED',0,2.05,1.3,2.4);shed.position.set(-3,0,14);w.park.add(shed);
- const shovel=new T.Group(),shovelMesh=toolModel('shovel');shovelMesh.position.y=.85;shovel.add(shovelMesh);w.visuals.push(()=>shovel.visible=!ownTool(s(),'shovel')); this.add('garden','borrow-shovel','Borrow the garden shovel',-3.8,15.8,shovel,()=>!ownTool(s(),'shovel'),()=>w.events.borrowTool('shovel'));
- const can=new T.Group(),canMesh=toolModel('wateringcan');canMesh.position.y=.4;can.add(canMesh);w.visuals.push(()=>can.visible=!ownTool(s(),'wateringcan')); this.add('garden','borrow-can','Borrow the watering can',-2.1,15.8,can,()=>!ownTool(s(),'wateringcan')&&(has('plant-seedlings')||w.events.done('garden')),()=>w.events.borrowTool('wateringcan'));
+ const shovel=new T.Group(),shovelMesh=toolModel('shovel');shovelMesh.position.y=.85;shovel.add(shovelMesh);w.visuals.push(()=>shovel.visible=(!ownTool(s(),'shovel')||!has('borrow-shovel'))); this.add('garden','borrow-shovel','Borrow the garden shovel',-3.8,15.8,shovel,()=>(!ownTool(s(),'shovel')||!has('borrow-shovel')),()=>w.events.borrowTool('shovel'));
+ const can=new T.Group(),canMesh=toolModel('wateringcan');canMesh.position.y=.4;can.add(canMesh);w.visuals.push(()=>can.visible=(!ownTool(s(),'wateringcan')||!has('borrow-can'))); this.add('garden','borrow-can','Borrow the watering can',-2.1,15.8,can,()=>(!ownTool(s(),'wateringcan')||!has('borrow-can'))&&(has('plant-seedlings')||w.events.done('garden')),()=>w.events.borrowTool('wateringcan'));
  this.barrow=wheelbarrowModel();this.barrowObject=this.add('garden','barrow','Push the wheelbarrow',s().barrow.x,s().barrow.z,this.barrow,()=>ownTool(s(),'shovel')&&!s().barrow.attached,()=>{takeBarrow(s());if(!has('take-barrow'))w.events.action('garden','take-barrow');w.events.checkpoint?.();this.message('Wheelbarrow in hand. Walk to push; use Park to let go.');});
  const pile=new T.Group();ball(pile,'#a58a5c',[0,.35,0],[.9,.4,.7]);stick(pile,[-.8,0,-.5],[-.8,.7,-.5],.05,'#bc9b70');board(pile,'SOIL & COMPOST',0,.95,-.4,2.1);this.add('garden','load-compost','Load soil into the wheelbarrow',1.7,15,pile,()=>ready()&&has('dig-1')&&has('dig-2')&&!has('load-compost'),()=>{try{loadBarrow(s());w.events.action('garden','load-compost');}catch(e){this.message(e.message);}});
  this.beds=[];for(let i=1;i<=2;i++){const g=new T.Group();box(g,'#b18f63',[0,.14,0],[1.7,.25,1.3]);const hole=cylinder(g,'#6e5c3e',[0,.275,0],[.45,.015,.38]);const seedling=creature('oak',{scale:.36});g.add(seedling);const spot=this.add('garden','dig-'+i,'Dig marked planting bed '+i,-8.5+(i-1)*2.8,16.2,g,()=>ready()&&ownTool(s(),'shovel')&&!has('dig-'+i),()=>this.step('garden','dig-'+i,'shovel'));this.beds.push({hole,seedling});w.visuals.push(()=>{hole.visible=has('dig-'+i);seedling.visible=has('plant-seedlings');seedling.position.y=.3;g.children[0].material=material(has('water-bed')?'#927653':'#b18f63');});}
