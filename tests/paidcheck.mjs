@@ -29,7 +29,7 @@ test('tide pool: a real visitor is told to leave the rocks alone, and nobody cla
 });
 
 test('a child is never told to walk up to a dog they do not know (0.14.8)',()=>{
- const game=readFileSync(new URL('../dist/game.js',import.meta.url),'utf8'),earth=readFileSync(new URL('../dist/earth3d.js',import.meta.url),'utf8');
+ const game=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8'),earth=fs.readFileSync(new URL('../dist/earth3d.js',import.meta.url),'utf8');
  assert.match(game,/Stay back, and let the care team know/);assert.match(game,/always stay back and tell a trusted grown-up/);
  for(const s of [game,earth])assert.doesNotMatch(s,/[Aa]pproach calmly|[Gg]uide it back|[Gg]uide the dog/);
 });
