@@ -1,22 +1,22 @@
-import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.14.7';
-import {routeTo} from './navigation.js?v=0.14.7';
-import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.14.7';
-import {extraPlaces,buildExpansion} from './expansion.js?v=0.14.7';
-import {REGIONS,constrainPosition} from './regions.js?v=0.14.7';
-import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.14.7';
-import {biomePlaces} from './biomes.js?v=0.14.7';
-import {nightskyPlaces} from './nightsky.js?v=0.14.7';
-import {tidepoolPlaces} from './tidepool.js?v=0.14.7';
-import {pollinatorPlaces} from './pollinator.js?v=0.14.7';
-import {freshwaterPlaces} from './freshwater.js?v=0.14.7';
-import {nightshiftPlaces} from './nightshift.js?v=0.14.7';
-import {sonoranPlaces} from './sonoran.js?v=0.14.7';
+import {part,ball,box,cylinder,stick,ring,material,creature,explorer,tree,flower} from './creatures.js?v=0.14.8';
+import {routeTo} from './navigation.js?v=0.14.8';
+import {CATALOG,SHELVES,SLOTS_PER_WALL} from './collection.js?v=0.14.8';
+import {extraPlaces,buildExpansion} from './expansion.js?v=0.14.8';
+import {REGIONS,constrainPosition} from './regions.js?v=0.14.8';
+import {fieldPlaces,FieldWorkshop} from './workshop.js?v=0.14.8';
+import {biomePlaces} from './biomes.js?v=0.14.8';
+import {nightskyPlaces} from './nightsky.js?v=0.14.8';
+import {tidepoolPlaces} from './tidepool.js?v=0.14.8';
+import {pollinatorPlaces} from './pollinator.js?v=0.14.8';
+import {freshwaterPlaces} from './freshwater.js?v=0.14.8';
+import {nightshiftPlaces} from './nightshift.js?v=0.14.8';
+import {sonoranPlaces} from './sonoran.js?v=0.14.8';
 const T=window.THREE;
 export const places=[
  {id:'commons',name:'The Commons',number:'01',pos:[0,9],title:'Small acts.\nWild discoveries.',description:'Find a creature. Lend a hand.\nBring a little wonder home.'},
  {id:'meadow',name:'Pollinator Meadow',number:'02',pos:[-10,0],title:'Follow a\nlittle wonder.',description:'A monarch is looking for\na place to land.'},
  {id:'forest',name:'Forest Trail',number:'03',pos:[-10,-12],title:'Room to\ngrow again.',description:'Help a woodland find\nits next beginning.'},
- {id:'care',name:'Animal Care',number:'04',pos:[11,10],title:'A trail\nto a friend.',description:'Follow the prints.\nBring a lost dog home.'},
+ {id:'care',name:'Animal Care',number:'04',pos:[11,10],title:'A trail\nto a friend.',description:'Follow the prints.\nHelp a lost dog get home.'},
  {id:'pond',name:'Frog Pond',number:'05',pos:[10,-1],title:'A healthier\nlittle pond.',description:'Compare the water.\nHelp protect the shoreline.'},
  {id:'fungi',name:'Fungal Grove',number:'06',pos:[0,-14],title:'Little worlds\nunder our feet.',description:'A fallen log has\na story of its own.'},
  {id:'museum',name:'Nature Museum',number:'07',pos:[12,-13],title:'The past\nleaves ripples.',description:'Walk through a Gulf\necosystem’s changing story.'},
@@ -67,7 +67,7 @@ export class EarthWorld{
  // Three prints lead to the live dog, outside a care shelter.
  box(this.park,'#e6d4b0',[14,1.1,10],[3.2,2.2,2.9]);const careRoof=new T.Mesh(new T.ConeGeometry(2.8,1.4,4),material('#789c8b'));careRoof.rotation.y=Math.PI/4;careRoof.position.set(14,2.8,10);this.park.add(careRoof);textBoard(this.park,'A LITTLE KINDNESS',14,1.9,11.48,2.6);box(this.park,'#a88c68',[14,.8,11.5],[.9,1.6,.12]);
  for(let i=0;i<3;i++){const x=8.8+i*.95,z=11-i*1.15,g=new T.Group();for(const side of [-1,1]){ball(g,'#9b8158',[side*.16,.04,0],[.15,.03,.17]);for(let toe=0;toe<3;toe++)ball(g,'#9b8158',[side*.16+(toe-1)*.1,.05,-.2],[.06,.03,.07]);}const id='paw-'+(i+1);this.addObject({id,zone:'care',name:'Follow pawprints '+(i+1),x,z,mesh:g,active:()=>!this.has('care',id)&&(i===0||this.has('care','paw-'+i)),act:()=>this.events.action('care',id)});this.visuals.push(()=>g.children.forEach(m=>m.material=material(this.has('care',id)?'#c2b994':'#9b8158')));}
- this.dog=creature('dog',{scale:1.15});this.animals.push(this.dog);this.addObject({id:'dog',zone:'care',name:'Guide the dog home',x:11.8,z:7.1,mesh:this.dog,active:()=>this.has('care','paw-3')&&!this.has('care','dog'),act:()=>this.events.action('care','dog'),range:2.4});this.dog.rotation.y=-.45;this.rewardObject('care',11,11.8);
+ this.dog=creature('dog',{scale:1.15});this.animals.push(this.dog);this.addObject({id:'dog',zone:'care',name:'Tell the care team where the dog is',x:11.8,z:7.1,mesh:this.dog,active:()=>this.has('care','paw-3')&&!this.has('care','dog'),act:()=>this.events.action('care','dog'),range:2.4});this.dog.rotation.y=-.45;this.rewardObject('care',11,11.8);
  // Pond with live frog and two different sample stations.
  const water=cylinder(this.park,'#70a9a1',[10,-.005,-2],[3.8,.13,3.2]);ring(this.park,'#a1b877',3.6,.20,.02).position.set(10,.02,-2);for(let i=0;i<5;i++){const x=8+r()*4,z=-4+r()*4;const leaf=cylinder(this.park,'#7f9d60',[x,.12,z],[.38,.035,.3]);leaf.rotation.y=r()*6;}
  this.frog=creature('frog',{scale:1.3});this.frog.position.set(11.5,.2,-.7);this.park.add(this.frog);this.animals.push(this.frog);this.frog.rotation.y=-.6;

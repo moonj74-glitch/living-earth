@@ -11,7 +11,7 @@
 // Chain order across section N: ice -> nightsky -> tidepool -> pollinator -> freshwater ->
 // nightshift -> sonoran. This module gates on pollinator (see CHAIN below and `requires`
 // in the catalog entry).
-import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.7';
+import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.8';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).
@@ -75,7 +75,7 @@ export const freshwaterCatalogEntry={name:'Streamside otter doll',type:'otter',c
 
 // DRAFT WORDING — awaiting Jason's review. Optional 0.7-style return-visit note; the parent
 // may wire it into dist/returns.js (RETURN_NOTES + a buildReturns note) like the other habitats.
-export const FRESHWATER_RETURN_NOTE='Your bank grasses and shade sapling are still here, and the edge log shows your cooler reading below the buffer. Roots keep holding the bank after every rain. Clean streams need care upstream too: every bit of litter and runoff kept out of the water helps.';
+export const FRESHWATER_RETURN_NOTE='Your bank grasses and shade sapling are still here, and the edge log shows your cooler reading below the buffer. Roots help hold the bank when it rains, though a strong flood can still wear it away. Clean streams need care upstream too: every bit of litter and runoff kept out of the water helps.';
 
 // Chain gate, same convention as biomes.js CHAIN and the nightsky/tidepool/pollinator CHAIN
 // maps: this habitat opens once Pollinator Corridor (section N part 3) is complete.

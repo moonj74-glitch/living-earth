@@ -12,7 +12,7 @@
 // blooms and water harvesting. Chain order across section N: ice -> nightsky -> tidepool ->
 // pollinator -> freshwater -> nightshift -> sonoran. This module gates on nightshift (see
 // CHAIN below and `requires` in the catalog entry).
-import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.7';
+import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.8';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).
@@ -134,7 +134,7 @@ export function buildSonoran(ws){
  // Optional reading sign, not a step (desert crust-sign convention).
  const dsk=new T.Group();post(dsk,'BLOOMS AFTER RAIN');
  // DRAFT WORDING — awaiting Jason's review (label + message)
- ws.add('sonoran','bloom-sign','Read the desert bloom sign',-11,6.5,dsk,()=>true,()=>w.events.message('Many desert wildflowers wait as seeds for years until the right rain arrives, then bloom all at once. Their pollinators time their activity to the bloom. Watching and measuring — not picking — is how we learn from a desert bloom.'),'sonoran');
+ ws.add('sonoran','bloom-sign','Read the desert bloom sign',-11,6.5,dsk,()=>true,()=>w.events.message('Many desert wildflowers wait as seeds, some for years, until enough rain arrives and they can sprout, then bloom all at once. Their pollinators time their activity to the bloom. Watching and measuring — not picking — is how we learn from a desert bloom.'),'sonoran');
 
  // Stop 1: the rain gauge at the ramada. A code-drawn shade ramada stands beside the gauge.
  const ramada=new T.Group();for(const [x,z] of [[-1,-.8],[1,-.8],[-1,.8],[1,.8]])stick(ramada,[x,0,z],[x,1.9,z],.05,'#9a6f4c');

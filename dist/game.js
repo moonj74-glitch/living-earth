@@ -1,19 +1,19 @@
-import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.7';
-import {species,historySource} from './data.js?v=0.14.7';
-import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress} from './progress.js?v=0.14.7';
-import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.14.7';
-import {expansionDetails} from './expansion.js?v=0.14.7';
-import {fieldDetails} from './workshop.js?v=0.14.7';
-import {biomeDetails} from './biomes.js?v=0.14.7';
-import {nightskyDetails} from './nightsky.js?v=0.14.7';
-import {tidepoolDetails} from './tidepool.js?v=0.14.7';
-import {pollinatorDetails} from './pollinator.js?v=0.14.7';
-import {freshwaterDetails} from './freshwater.js?v=0.14.7';
-import {nightshiftDetails} from './nightshift.js?v=0.14.7';
-import {sonoranDetails} from './sonoran.js?v=0.14.7';
-import {REGIONS} from './regions.js?v=0.14.7';
-import {RETURN_NOTES} from './returns.js?v=0.14.7';
-import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.14.7';
+import {EarthWorld,places,dollNames,dollTypes} from './earth3d.js?v=0.14.8';
+import {species,historySource} from './data.js?v=0.14.8';
+import {SAVE_KEY,LEGACY_KEY,CORRUPT_KEY,IDS,ACTION_IDS,fresh,readProgress,readPrevious,writeProgress,importProgress,mergeProgress} from './progress.js?v=0.14.8';
+import {CATALOG,SHELVES,SLOTS_PER_WALL,unlockedShelves,locationOf,placeCollectible,pocketCollectible} from './collection.js?v=0.14.8';
+import {expansionDetails} from './expansion.js?v=0.14.8';
+import {fieldDetails} from './workshop.js?v=0.14.8';
+import {biomeDetails} from './biomes.js?v=0.14.8';
+import {nightskyDetails} from './nightsky.js?v=0.14.8';
+import {tidepoolDetails} from './tidepool.js?v=0.14.8';
+import {pollinatorDetails} from './pollinator.js?v=0.14.8';
+import {freshwaterDetails} from './freshwater.js?v=0.14.8';
+import {nightshiftDetails} from './nightshift.js?v=0.14.8';
+import {sonoranDetails} from './sonoran.js?v=0.14.8';
+import {REGIONS} from './regions.js?v=0.14.8';
+import {RETURN_NOTES} from './returns.js?v=0.14.8';
+import {TOOL_NAMES,borrowTool as borrow,equipTool as equip,parkBarrow} from './tools.js?v=0.14.8';
 const $=id=>document.getElementById(id);
 let storage;try{storage=window.localStorage;}catch{}
 const EXPORT_KEY='living-earth-last-export';// Separate additive key: the save format itself is unchanged.
@@ -26,7 +26,7 @@ const toSpecies=Object.fromEntries(Object.entries(CATALOG).filter(([,c])=>c.spec
 const details={
  meadow:{title:'A place for monarchs',description:'Watch the monarch, then plant milkweed in both beds.',actions:{observe:'Find the two prepared planting beds.', 'plant-1':'Milkweed planted. Watch the flowers grow.','plant-2':'A second patch of milkweed is growing.'}},
  forest:{title:'Give the forest a new beginning',description:'Walk to each prepared spot and plant a native sapling.',actions:{'tree-1':'A native sapling is taking root.','tree-2':'One more place for a future tree.','tree-3':'A new woodland begins with small acts.'}},
- care:{title:'Follow a trail to a friend',description:'Follow three sets of pawprints, then guide the dog home.',actions:{'paw-1':'The trail continues farther along the path.','paw-2':'You are getting closer. Keep following the prints.','paw-3':'There’s our friend. Approach calmly.','dog':'The dog is safely back with the care team.'}},
+ care:{title:'Follow a trail to a friend',description:'Follow three sets of pawprints, then tell the care team where the dog is.',actions:{'paw-1':'The trail continues farther along the path.','paw-2':'You are getting closer. Keep following the prints.','paw-3':'There’s our friend. Stay back, and let the care team know.','dog':'You told the care team, and they brought the dog safely back. With a dog you do not know, always stay back and tell a trusted grown-up.'}},
  pond:{title:'Help the frog’s pond',description:'Compare two water samples, then plant a shoreline buffer.',actions:{'sample-1':'Water by the lily pads looks clearer.','sample-2':'Runoff water looks cloudier. Further tests would be needed to identify pollution.','buffer':'Shoreline plants can help reduce future runoff.'}},
  fungi:{title:'Wake a world inside the log',description:'Examine dry wood, add water, and observe the fungi.',actions:{dry:'The wood is dry. Try the watering can.','water':'Moist wood supports growth in this simplified model.','observe':'Fungi help recycle nutrients. Different fungi need different conditions.'}},
  museum:{title:'Walk through a changing Gulf',description:'Visit the living Gulf, the 2010 spill, and restoration.',actions:{before:'The Gulf supports wildlife, coastal habitats, and communities.',spill:'On April 20, 2010, the Deepwater Horizon explosion began a massive oil spill.',restore:'Restoration and monitoring continue long after an emergency.'}}
@@ -87,7 +87,7 @@ function hint(id,progress){const region=places.find(x=>x.id===id)?.region||'park
  if(id==='garden'&&!done(id)){const prompts={'borrow-shovel':'Fetch the shovel outside the garden shed.','dig-1':'Equip the shovel and dig the first marked bed.','dig-2':'Dig the other marked bed with your shovel.','take-barrow':'Take the wheelbarrow beside the shed.','load-compost':'Push the wheelbarrow to the soil & compost pile.','deliver-compost':'Push your loaded wheelbarrow to the ring beside the beds.','plant-seedlings':'Plant seedlings from the tray beside the beds.','borrow-can':'Fetch the watering can outside the garden shed.','water-bed':'Equip the watering can, then water the beds.'};message=prompts[ACTION_IDS.garden.find(x=>!steps(id).includes(x))];}
  if(id==='wetland'&&!done(id)){const prompts={'rain-model':'Find the rain lever beside the boardwalk.','litter-1':'Clear the litter beside the boardwalk.','litter-2':'Clear the other piece of litter.','dig-reed-1':'Equip your shovel and prepare the first marked plot.','plant-reed-1':'Plant reeds in the prepared plot.','dig-reed-2':'Prepare the second marked plot with your shovel.','plant-reed-2':'Plant the second patch of reeds.','sample-water':'Compare the water beside the planted edge.'};message=prompts[ACTION_IDS.wetland.find(x=>!steps(id).includes(x))];}
  if(details[id].prompts&&!done(id))message=details[id].prompts[ACTION_IDS[id].find(x=>!steps(id).includes(x))];
- if(id==='care'&&!done(id))message=steps(id).includes('paw-3')?'The dog is nearby. Guide it back calmly.':'Follow the next set of pawprints on the path.';
+ if(id==='care'&&!done(id))message=steps(id).includes('paw-3')?'The dog is nearby. Keep your distance and tell the care team where it is.':'Follow the next set of pawprints on the path.';
  if(id==='fungi'&&!done(id)){message=!steps(id).includes('dry')?'Examine the dry fallen log.':!steps(id).includes('water')?'Use the watering can beside the log.':world?.moisture===2?'Too much water. Use the can again to drain it.':world?.moisture===0?'The log is dry again. Add a little water with the can.':'Look closely at the mushrooms growing on the log.';}
  return {kicker,title,detail:collected(id)?(region==='park'?'Find another habitat, or display your collection at home.':'Follow the '+({wetland:'boardwalk',desert:'trail',ice:'flags'}[region]||'path')+' to the Home Park sign, or choose Explore the world.'):done(id)?'Walk to the floating figurine and collect it.':message||'A little help makes a difference.',progress:done(id)?'✓':steps(id).length+'/'+ACTION_IDS[id].length};
 }

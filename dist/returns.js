@@ -1,4 +1,4 @@
-import {ball,stick,creature,flower} from './creatures.js?v=0.14.7';
+import {ball,stick,creature,flower} from './creatures.js?v=0.14.8';
 const T=window.THREE;
 // 0.7 return visits (LE SETUPv14): once a habitat's own activity is complete, the place shows the care given.
 // Derived from saved progress only; nothing new is saved. No time jump, no promised wildlife.
@@ -6,7 +6,7 @@ export const RETURN_NOTES={
  garden:'Your planted beds, with native wildflowers at the edges. Flowers like these offer nectar that pollinators such as monarchs may visit. The young oaks grow slowly; shade is decades away.',
  wetland:'Your reeds are in. Their roots hold the bank and their stems slow the water, so mud settles out. Water that carries less mud is still not proven safe to drink.',
  desert:'Your saguaro is settled in the palo verde’s shade, with stones marking it so no one steps on it. It will stay tiny for many years: a young saguaro may grow only about 1 to 1.5 inches (2.5 to 4 cm) in its first eight years.',
- ice:'Your field log: about 1.5 m of ice at station 1; thinner at station 2, nearer open water. Measuring does not change the ice. Repeated over years, readings like these show how it is changing.'
+ ice:'Your field log: about 1.5 m of ice at station 1; thinner at station 2, nearer open water. Each reading needs only a small hole. Repeated over years, readings like these show how it is changing.'
 };
 export function buildReturns(ws){
  const w=ws.w,{board}=ws.h,done=zone=>w.events.done(zone);

@@ -13,7 +13,7 @@
 // Chain order across section N: ice -> nightsky -> tidepool -> pollinator -> freshwater ->
 // nightshift -> sonoran. This module gates on freshwater (see CHAIN below and `requires`
 // in the catalog entry).
-import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.7';
+import {ball,box,cylinder,stick,ring,material,flower,tree} from './creatures.js?v=0.14.8';
 const T=window.THREE;
 
 // DRAFT WORDING — awaiting Jason's review (region name shown in Explore, headers and save validation).
@@ -77,7 +77,7 @@ export const nightshiftCatalogEntry={name:'Night chorus frog doll',type:'frog',c
 
 // DRAFT WORDING — awaiting Jason's review. Optional 0.7-style return-visit note; the parent
 // may wire it into dist/returns.js (RETURN_NOTES + a buildReturns note) like the other habitats.
-export const NIGHTSHIFT_RETURN_NOTE='Your dusk bell, bat house and moon-path markers are still here, and the floodlight stays off. The frog chorus returns every warm night. Dark, quiet nights take ongoing care: every unnecessary light switched off helps the night shift.';
+export const NIGHTSHIFT_RETURN_NOTE='Your dusk bell, bat house and moon-path markers are still here, and the floodlight stays off. On many warm, damp nights the frogs call again. Dark, quiet nights take ongoing care: every unnecessary light switched off helps the night shift.';
 
 // Chain gate, same convention as biomes.js CHAIN and the earlier section-N CHAIN maps:
 // this habitat opens once Freshwater Edge (section N part 4) is complete.

@@ -8,7 +8,7 @@ A fully 3D nature park with a smooth following camera and animated 3D explorer. 
 
 - Pollinator Meadow: observe the flying 3D monarch and plant two milkweed beds.
 - Forest Trail: plant three locally suitable native saplings at prepared sites.
-- Animal Care: follow three sets of pawprints and calmly guide the 3D dog home.
+- Animal Care: follow three sets of pawprints, keep back, and tell the care team where the 3D dog is.
 - Frog Pond: compare clear-side and runoff-side water samples, then plant a shoreline buffer near the 3D frog.
 - Fungal Grove: examine dry wood, water the log, and observe 3D mushroom growth; excess water changes conditions and can be drained.
 - Nature Museum: walk among three physical exhibits showing the living Gulf, the 2010 Deepwater Horizon spill, and long-term restoration.
